@@ -122,6 +122,118 @@ app.get("/", (req, res) => {
   });
 });
 
+// Meta App Review & Publishing Policy Pages (/privacy-policy, /terms-of-service, /data-deletion)
+function renderLegalPage(title, subtitle, sections) {
+  const sectionHtml = sections
+    .map(
+      ({ heading, body }) => `
+      <section style="margin-bottom: 22px;">
+        <h2 style="font-size: 18px; color: #0f172a; margin: 0 0 8px 0;">${heading}</h2>
+        <p style="font-size: 15px; line-height: 1.65; color: #334155; margin: 0;">${body}</p>
+      </section>`
+    )
+    .join("");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title} - Kairos Academy</title>
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 32px 16px;">
+  <main style="max-width: 760px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);">
+    <h1 style="font-size: 26px; margin: 0 0 6px 0; color: #0f172a;">${title}</h1>
+    <p style="font-size: 14px; color: #64748b; margin: 0 0 28px 0;">${subtitle}</p>
+    ${sectionHtml}
+    <footer style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #64748b;">
+      Kairos Academy &middot; Contact: sjsabari57@gmail.com
+    </footer>
+  </main>
+</body>
+</html>`;
+}
+
+const LEGAL_PAGES = {
+  "/privacy-policy": {
+    title: "Privacy Policy",
+    subtitle: "Kairos Academy WhatsApp Learning Platform &bull; Effective 2026",
+    sections: [
+      {
+        heading: "1. Information We Collect",
+        body: "When you interact with Kairos Academy via WhatsApp or our registration portal, we collect your name, WhatsApp phone number, selected language, course enrollment status, and unit completion progress solely to deliver educational content."
+      },
+      {
+        heading: "2. How We Use Information",
+        body: "Your information is used strictly to authenticate classroom access links, personalize course delivery, track unit completion, send automated lesson notifications on WhatsApp, and provide downloadable task sheets."
+      },
+      {
+        heading: "3. Data Protection & Sharing",
+        body: "We do not sell, rent, or trade your personal data with third parties. Course records are stored securely in encrypted cloud databases solely for academic program administration."
+      },
+      {
+        heading: "4. Contact Us",
+        body: "For privacy questions or requests regarding your data, contact us at sjsabari57@gmail.com."
+      }
+    ]
+  },
+  "/terms-of-service": {
+    title: "Terms of Service",
+    subtitle: "Kairos Academy WhatsApp Learning Platform &bull; Effective 2026",
+    sections: [
+      {
+        heading: "1. Acceptance of Terms",
+        body: "By accessing Kairos Academy courses, WhatsApp notifications, classroom video streams, or task sheets, you agree to comply with these Terms of Service."
+      },
+      {
+        heading: "2. Authorized Educational Use",
+        body: "All course videos, lesson materials, and downloadable task sheets are protected intellectual property intended solely for enrolled students' personal educational use."
+      },
+      {
+        heading: "3. Prohibited Activities",
+        body: "Recording, redistributing, reselling, or sharing private classroom access links, DRM-protected video streams, or course documents without written authorization is strictly prohibited."
+      },
+      {
+        heading: "4. Service Availability",
+        body: "Kairos Academy reserves the right to update course materials, verify enrollment eligibility, or suspend access in cases of unauthorized sharing or misuse."
+      }
+    ]
+  },
+  "/data-deletion": {
+    title: "User Data Deletion Instructions",
+    subtitle: "Kairos Academy WhatsApp Learning Platform &bull; Data Removal Guide",
+    sections: [
+      {
+        heading: "1. How to Request Data Deletion",
+        body: "You may request deletion of your Kairos Academy profile, WhatsApp conversation state, and course progress records at any time by emailing <strong>sjsabari57@gmail.com</strong> with the subject line <em>Data Deletion Request</em> and including your registered WhatsApp phone number."
+      },
+      {
+        heading: "2. Processing Time",
+        body: "All verified deletion requests are processed within 7 business days, permanently removing your enrollment metadata, session tokens, and learning progress from our active databases."
+      },
+      {
+        heading: "3. WhatsApp Opt-Out",
+        body: "You may also stop receiving WhatsApp messages at any time by replying STOP or blocking the official business number in WhatsApp."
+      }
+    ]
+  }
+};
+
+Object.entries(LEGAL_PAGES).forEach(([routePath, page]) => {
+  app.get(routePath, (req, res) => {
+    res.status(200).type("html").send(renderLegalPage(page.title, page.subtitle, page.sections));
+  });
+});
+
+app.post("/data-deletion", (req, res) => {
+  const baseUrl = process.env.SERVER_BASE_URL || "https://kairos-whatsapp-bot-cy5w.onrender.com";
+  const confirmationCode = `KAIROS_DEL_${Date.now()}`;
+  res.status(200).json({
+    url: `${baseUrl}/data-deletion?code=${confirmationCode}`,
+    confirmation_code: confirmationCode
+  });
+});
+
 // 6. Student Registration API Endpoint for Web Form: POST /api/registrations
 app.post("/api/registrations", async (req, res) => {
   try {
