@@ -5,6 +5,7 @@ const drmService = require("./drmService");
 const whatsappService = require("./whatsappService");
 const conversationState = require("../utils/conversationState");
 const backendStudentService = require("./backendStudentService");
+const quizService = require("./quizService");
 
 /**
  * Format seconds into MM:SS format
@@ -189,6 +190,14 @@ async function processMessage(from, userMessage = "", buttonId = null, messageId
   }
 
   const isPaidStudent = student && student.paymentStatus === "yes";
+
+  // Handle active post-video MCQ quiz answers (Interactive List selection or A/B/C/D reply)
+  if (session && session.activeQuiz) {
+    const quizSelection = quizService.parseQuizSelection(session.activeQuiz, text, buttonId);
+    if (quizSelection) {
+      return quizService.handleQuizAnswer(phone10, session.activeQuiz, quizSelection, serverBase);
+    }
+  }
 
   // Check if incoming message is an onboarding interaction
   const isOnboardingAction =

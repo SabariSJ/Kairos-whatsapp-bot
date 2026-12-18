@@ -7,6 +7,7 @@ const googleSheetService = require("../services/googleSheetService");
 const whatsappService = require("../services/whatsappService");
 const chatbotService = require("../services/chatbotService");
 const backendStudentService = require("../services/backendStudentService");
+const quizService = require("../services/quizService");
 
 // Initialize AWS S3 Client for Private Bucket Delivery (Video & Task Sheets)
 const s3Config = {
@@ -525,27 +526,11 @@ class DrmController {
     }
 
     const isFrench = googleSheetService.isFrench((student && student.language) || session.language || payload.language);
-    const serverBase = process.env.RENDER_EXTERNAL_URL || process.env.SERVER_BASE_URL || "http://localhost:5001";
+    const serverBase = process.env.RENDER_EXTERNAL_URL || process.env.SERVER_BASE_URL || "https://kairos-whatsapp-bot-cy5w.onrender.com";
+    const courseName = chatbotService.getCourseName(session.course, isFrench ? "fr" : "en");
     let nextClassroomUrl = null;
 
-    if (isGraduated) {
-      console.log(`[Graduation Event] Student ${payload.name} (+${targetPhone}) completed all 6 units! Sending congratulations in ${isFrench ? 'French' : 'English'}.`);
-      if (isFrench) {
-        const frenchCourseName = chatbotService.getCourseName(session.course, "fr");
-        whatsappService.sendTextMessage(
-          targetPhone,
-          `🎓 *FÉLICITATIONS, ${(payload.name || "Étudiant").toUpperCase()} !* 🏆\n\nVous avez officiellement terminé *LES 6 UNITÉS* du cours *${frenchCourseName}* !\n\nVotre certificat de réussite a été enregistré. Notre coordinateur académique vous contactera très prochainement pour vos attestations officielles.\n\nMerci d'avoir choisi Kairos Academy !`
-        ).catch(err => console.error("[WhatsApp Send Error]", err.message));
-      } else {
-        const engCourseName = chatbotService.getCourseName(session.course, "en");
-        whatsappService.sendTextMessage(
-          targetPhone,
-          `🎓 *CONGRATULATIONS, ${(payload.name || "Student").toUpperCase()}!* 🏆\n\nYou have officially completed *ALL 6 UNITS* of the *${engCourseName}*!\n\nYour certificate of completion has been registered. Our academic coordinator will contact you shortly regarding your graduation credentials.\n\nThank you for choosing Kairos Academy!`
-        ).catch(err => console.error("[WhatsApp Send Error]", err.message));
-      }
-    } else {
-      console.log(`[Auto-Advance Event] Student ${payload.name} (+${targetPhone}) completed Unit ${completedModule}. Unlocking Unit ${nextModule} (Lang: ${isFrench ? 'fr' : 'en'})!`);
-      const courseName = chatbotService.getCourseName(session.course, isFrench ? "fr" : "en");
+    if (!isGraduated) {
       const nextSession = drmService.createSession({
         phone: targetPhone,
         name: payload.name,
@@ -554,30 +539,20 @@ class DrmController {
         progressSeconds: 0,
         language: isFrench ? "fr" : "en"
       });
-
       nextClassroomUrl = `${serverBase}/classroom/${nextSession.sessionId}`;
-
-      const advanceTitle = isFrench ? `Unité ${nextModule} Débloquée !` : `Unit ${nextModule} Unlocked!`;
-      const advanceMessage = isFrench
-        ? `🎉 *Félicitations ${payload.name} !* Vous avez terminé l'Unité ${completedModule} !\n\n` +
-          `Votre prochain cours *Unité ${nextModule}* est maintenant débloqué et prêt.\n\n` +
-          `Appuyez sur le bouton ci-dessous pour continuer votre parcours :`
-        : `🎉 *Congratulations ${payload.name}!* You completed Unit ${completedModule}!\n\n` +
-          `Your next class *Unit ${nextModule}* is now unlocked and ready.\n\n` +
-          `Tap the button below to continue your journey:`;
-      const advanceBtn = isFrench ? `▶️ Commencer Unité ${nextModule}` : `▶️ Start Unit ${nextModule}`;
-
-      whatsappService.sendCtaUrlButton(
-        targetPhone,
-        advanceTitle,
-        advanceMessage,
-        advanceBtn,
-        nextClassroomUrl,
-        isFrench ? "Flux Sécurisé DRM Kairos" : "Kairos DRM Protected Stream"
-      ).then(res => {
-        console.log(`[WhatsApp Complete Notification] Sent to ${targetPhone}:`, res ? 'SUCCESS' : 'FALLBACK/SENT');
-      }).catch(err => console.error("[WhatsApp Send Error]", err.message));
     }
+
+    console.log(`[Quiz Trigger] Student ${payload.name} (+${targetPhone}) completed Unit ${completedModule}. Sending MCQ assessment on WhatsApp (Lang: ${isFrench ? 'fr' : 'en'}).`);
+    quizService.startUnitQuiz({
+      rawPhone: phone,
+      targetPhone,
+      studentName: payload.name || (student && student.name) || "Student",
+      courseName,
+      completedUnit: completedModule,
+      lang: isFrench ? "fr" : "en",
+      serverBase,
+      nextClassroomUrl
+    }).catch(err => console.error("[Quiz Trigger Error]", err.message));
 
     return res.status(200).json({
       success: true,

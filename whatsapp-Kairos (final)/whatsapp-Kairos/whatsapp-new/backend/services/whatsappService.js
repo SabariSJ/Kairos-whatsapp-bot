@@ -238,6 +238,77 @@ class WhatsAppService {
   }
 
   /**
+   * Send an Interactive List Message (up to 10 options across sections)
+   * Ideal for 4-option A/B/C/D multiple choice assessments.
+   *
+   * @param {string} to WhatsApp phone number
+   * @param {string|null} header Optional text header (max 60 chars)
+   * @param {string} body Main question/prompt text (max 1024 chars)
+   * @param {string} buttonText Button label to open the list (max 20 chars)
+   * @param {Array<object>} sections List sections containing { title, rows: [{ id, title, description }] }
+   * @param {string|null} [footer] Optional footer text (max 60 chars)
+   */
+  async sendListMessage(to, header, body, buttonText, sections = [], footer = null) {
+    if (!to || !body || !Array.isArray(sections) || !sections.length) {
+      console.error("[WhatsApp Service] Missing parameters for list message.");
+      return null;
+    }
+
+    const cleanTo = this.cleanPhone(to);
+    const formattedSections = sections.slice(0, 10).map(sec => ({
+      title: String(sec.title || "Options").slice(0, 24),
+      rows: (sec.rows || []).slice(0, 10).map(row => ({
+        id: String(row.id).slice(0, 200),
+        title: String(row.title).slice(0, 24),
+        description: row.description ? String(row.description).slice(0, 72) : undefined
+      }))
+    }));
+
+    const interactivePayload = {
+      type: "list",
+      body: {
+        text: String(body).slice(0, 1024)
+      },
+      action: {
+        button: String(buttonText || "Select Answer").slice(0, 20),
+        sections: formattedSections
+      }
+    };
+
+    if (header) {
+      interactivePayload.header = {
+        type: "text",
+        text: String(header).slice(0, 60)
+      };
+    }
+
+    if (footer) {
+      interactivePayload.footer = {
+        text: String(footer).slice(0, 60)
+      };
+    }
+
+    const payload = {
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: cleanTo,
+      type: "interactive",
+      interactive: interactivePayload
+    };
+
+    const result = await this.executeSend(payload);
+
+    // Fallback to plain text instructions if Meta rejects interactive list on a specific account
+    if (!result) {
+      console.log("[WhatsApp List Fallback] Sending plain text fallback for list message");
+      const fallbackText = `${header ? `*${header}*\n\n` : ""}${body}\n\n_(Reply with A, B, C, or D)_`;
+      return this.sendTextMessage(cleanTo, fallbackText);
+    }
+
+    return result;
+  }
+
+  /**
    * Send an Interactive Call-To-Action (CTA) URL Button Message
    * Opens the secure classroom link directly in the browser with 1 tap.
    * 
@@ -377,6 +448,8 @@ class WhatsAppService {
         await this.sendVideoMessage(to, msg.url, msg.caption);
       } else if (msg.type === "button") {
         await this.sendButtonMessage(to, msg.header, msg.body, msg.buttons, msg.footer);
+      } else if (msg.type === "list") {
+        await this.sendListMessage(to, msg.header, msg.body, msg.buttonText, msg.sections, msg.footer);
       } else if (msg.type === "cta_url") {
         await this.sendCtaUrlButton(to, msg.header, msg.body, msg.buttonText, msg.url, msg.footer);
       } else if (msg.type === "template") {

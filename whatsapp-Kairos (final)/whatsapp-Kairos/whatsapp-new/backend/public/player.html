@@ -2408,16 +2408,16 @@
       }
 
       if (currentModuleNumber >= 6) {
-        titleEl.textContent = isFr ? "🎓 Formation Terminée ! 🏆" : "🎓 Course Completed! 🏆";
+        titleEl.textContent = isFr ? "🎓 Vidéos Terminées ! 🏆" : "🎓 All Videos Completed! 🏆";
         subEl.textContent = isFr
-          ? "Félicitations ! Vous avez terminé toutes les 6 unités. Votre attestation officielle est en cours de délivrance sur WhatsApp !"
-          : "Congratulations! You have finished all 6 units. Your completion certificate has been registered on WhatsApp!";
+          ? "Félicitations ! Répondez au quiz final sur WhatsApp pour voir votre score et recevoir votre attestation."
+          : "Congratulations! Answer the final quiz sent to your WhatsApp to see your score and complete the course.";
       } else {
         const nextMod = currentModuleNumber + 1;
         titleEl.textContent = isFr ? `🎉 Unité ${currentModuleNumber} Terminée !` : `🎉 Unit ${currentModuleNumber} Completed!`;
         subEl.textContent = isFr
-          ? `Bravo ! Le lien d'accès sécurisé pour l'Unité ${nextMod} a été envoyé directement sur votre WhatsApp.`
-          : `Great job! Your access link for Unit ${nextMod} has been sent directly to your WhatsApp.`;
+          ? `Bravo ! Répondez au court quiz envoyé sur votre WhatsApp pour voir votre score et débloquer l'Unité ${nextMod}.`
+          : `Great job! Answer the quick quiz sent to your WhatsApp to get your score and unlock Unit ${nextMod}.`;
       }
 
       completionOverlay.style.display = 'flex';
