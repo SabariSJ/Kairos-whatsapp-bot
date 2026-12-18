@@ -293,15 +293,9 @@ async function handleQuizAnswer(phone10, activeQuiz, selection, serverBase) {
     }
   ];
 
-  const feedbackText = isCorrect
-    ? (isFr ? `✅ *Bonne réponse !*` : `✅ *Correct!*`)
-    : (isFr
-      ? `❌ *Pas tout à fait.* La bonne réponse était : *${OPTION_LETTERS[currentQ.correctIndex]}) ${currentQ.options[currentQ.correctIndex]}*`
-      : `❌ *Not quite.* The correct answer was: *${OPTION_LETTERS[currentQ.correctIndex]}) ${currentQ.options[currentQ.correctIndex]}*`);
-
   const nextIndex = activeQuiz.questionIndex + 1;
 
-  // More questions remain
+  // More questions remain: send the next question directly without revealing answers yet
   if (nextIndex < quiz.questions.length) {
     const updatedQuiz = {
       ...activeQuiz,
@@ -311,13 +305,10 @@ async function handleQuizAnswer(phone10, activeQuiz, selection, serverBase) {
     conversationState.updateConversationState(phone10, { activeQuiz: updatedQuiz });
 
     const nextQMsg = buildQuestionMessage(activeQuiz.unit, nextIndex, lang);
-    return [
-      { type: "text", text: feedbackText },
-      nextQMsg
-    ];
+    return [nextQMsg];
   }
 
-  // Final question answered: compute score, save attempt, clear activeQuiz, and unlock next Unit
+  // Final question answered: compute score, save attempt, clear activeQuiz, show score + full answer key, and unlock next Unit
   const totalQuestions = quiz.questions.length;
   const score = updatedAnswers.filter(a => a.isCorrect).length;
   const percentage = Math.round((score / totalQuestions) * 100);
@@ -345,15 +336,33 @@ async function handleQuizAnswer(phone10, activeQuiz, selection, serverBase) {
     ratingLabel = isFr ? "📘 Continuez à pratiquer !" : "📘 Keep practicing!";
   }
 
+  const answerReview = quiz.questions
+    .map((qItem, idx) => {
+      const ans = updatedAnswers[idx] || {};
+      const selIdx = typeof ans.selectedIndex === "number" ? ans.selectedIndex : 0;
+      const corrIdx = qItem.correctIndex;
+      const selLabel = `${OPTION_LETTERS[selIdx]}) ${qItem.options[selIdx]}`;
+      const corrLabel = `${OPTION_LETTERS[corrIdx]}) ${qItem.options[corrIdx]}`;
+      const icon = ans.isCorrect ? "✅" : "❌";
+
+      if (isFr) {
+        return `${icon} *Q${idx + 1} :* ${qItem.question}\n   • Votre réponse : ${selLabel}\n   • Bonne réponse : *${corrLabel}*`;
+      }
+      return `${icon} *Q${idx + 1}:* ${qItem.question}\n   • Your answer: ${selLabel}\n   • Correct answer: *${corrLabel}*`;
+    })
+    .join("\n\n");
+
   const scoreSummary = isFr
     ? `📊 *Résultat du Quiz — Unité ${activeQuiz.unit}*\n\n` +
       `👤 *Étudiant :* ${activeQuiz.studentName}\n` +
       `✅ *Score :* ${score} / ${totalQuestions} (${percentage}%)\n` +
-      `${ratingLabel}`
+      `${ratingLabel}\n\n` +
+      `📝 *Correction détaillée :*\n\n${answerReview}`
     : `📊 *Unit ${activeQuiz.unit} Assessment Complete!*\n\n` +
       `👤 *Student:* ${activeQuiz.studentName}\n` +
       `✅ *Score:* ${score} / ${totalQuestions} (${percentage}%)\n` +
-      `${ratingLabel}`;
+      `${ratingLabel}\n\n` +
+      `📝 *Answer Review:*\n\n${answerReview}`;
 
   const unlockMsgs = buildUnlockMessages({
     phone: phone10,
@@ -367,7 +376,6 @@ async function handleQuizAnswer(phone10, activeQuiz, selection, serverBase) {
   });
 
   return [
-    { type: "text", text: feedbackText },
     { type: "text", text: scoreSummary },
     ...unlockMsgs
   ];
