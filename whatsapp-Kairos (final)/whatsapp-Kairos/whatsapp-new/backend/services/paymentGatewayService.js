@@ -32,10 +32,10 @@ function getAdapter(providerName = null) {
 }
 
 function getDefaultCoursePricing(language = "en") {
-  const amountMinor = parseInt(process.env.PAYMENT_COURSE_AMOUNT || "49900", 10);
+  const amountMinor = parseInt(process.env.PAYMENT_COURSE_AMOUNT || "100", 10);
   const currency = String(process.env.PAYMENT_CURRENCY || "INR").trim().toUpperCase();
   return {
-    amountMinor: Number.isFinite(amountMinor) && amountMinor > 0 ? amountMinor : 49900,
+    amountMinor: Number.isFinite(amountMinor) && amountMinor > 0 ? amountMinor : 100,
     currency
   };
 }
@@ -324,7 +324,7 @@ async function finalizeSuccessfulPayment({
   providerOrderId,
   providerPaymentId,
   providerSignature = null,
-  amountMinor = 49900,
+  amountMinor = 100,
   currency = "INR",
   rawPayload = {},
   serverBase = null

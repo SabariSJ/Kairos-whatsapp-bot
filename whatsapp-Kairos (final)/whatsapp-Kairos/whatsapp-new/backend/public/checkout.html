@@ -300,8 +300,8 @@
       gap: 16px;
     }
     .qr-img-wrap {
-      width: 128px;
-      height: 152px;
+      width: 124px;
+      height: 158px;
       border-radius: 10px;
       overflow: hidden;
       background: #141b29;
@@ -315,7 +315,7 @@
     .qr-img-wrap img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
     .qr-details {
@@ -554,7 +554,7 @@
 
       <div class="price-card">
         <div class="price-label" id="lbl-price-summary">Price Summary</div>
-        <div class="price-value" id="val-amount">₹499</div>
+        <div class="price-value" id="val-amount">₹1</div>
         <div class="course-chip" id="val-course">Business Success Class</div>
       </div>
 
@@ -630,7 +630,7 @@
                   <code>9500406150@hdfc</code>
                   <button type="button" class="btn-copy-upi" id="btn-copy-upi">Copy</button>
                 </div>
-                <a id="upi-deep-link" href="upi://pay?pa=9500406150@hdfc&pn=Kairos&am=499&cu=INR" class="upi-intent-link">
+                <a id="upi-deep-link" href="upi://pay?pa=9500406150@hdfc&pn=Kairos&am=1&cu=INR" class="upi-intent-link">
                   Open in UPI App →
                 </a>
               </div>
@@ -951,7 +951,7 @@
           document.getElementById("val-using-as").textContent =
             (data.student.language === "fr" ? "Compte : " : "Using as ") + data.student.phoneDisplay;
 
-          const majorAmount = (Number(data.gateway.amountMinor || 49900) / 100).toFixed(2).replace(/\.00$/, "");
+          const majorAmount = (Number(data.gateway.amountMinor || 100) / 100).toFixed(2).replace(/\.00$/, "");
           document.getElementById("upi-deep-link").href =
             `upi://pay?pa=9500406150@hdfc&pn=Kairos&am=${majorAmount}&cu=${encodeURIComponent(data.gateway.currency || "INR")}`;
 
@@ -965,6 +965,8 @@
             launchLiveRazorpayModal();
           }
         } catch (err) {
+          secondsLeft = 0;
+          updateCountdownDisplay();
           setPayButtonsDisabled(true, "Unavailable");
           showError(err.message);
         }
