@@ -652,9 +652,15 @@
                   <code>9500406150@hdfc</code>
                   <button type="button" class="btn-copy-upi" id="btn-copy-upi">Copy</button>
                 </div>
-                <span class="upi-intent-link" style="cursor:pointer;" id="btn-enlarge-qr-text">
-                  Tap QR to Enlarge &amp; Scan →
-                </span>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                  <a id="btn-download-qr" href="/api/payments/qr-download" download="Kairos_UPI_QR.jpg" style="display:inline-flex; align-items:center; gap:5px; background:#1968f0; color:#ffffff; text-decoration:none; font-size:12px; font-weight:600; padding:6px 11px; border-radius:6px;">
+                    <span>⬇️</span>
+                    <span id="lbl-download-qr">Download QR</span>
+                  </a>
+                  <span class="upi-intent-link" style="cursor:pointer; font-size:12px;" id="btn-enlarge-qr-text">
+                    🔍 Enlarge
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -767,8 +773,12 @@
   </div>
 
   <!-- Enlarged QR Preview on Tap -->
-  <div id="qr-lightbox" class="qr-lightbox" title="Tap anywhere to close">
+  <div id="qr-lightbox" class="qr-lightbox" title="Tap anywhere to close" style="flex-direction:column; gap:14px;">
     <img src="/media/upi_qr.jpg" alt="SABARI S J UPI QR" />
+    <a href="/api/payments/qr-download" download="Kairos_UPI_QR.jpg" onclick="event.stopPropagation()" style="display:inline-flex; align-items:center; gap:6px; background:#1968f0; color:#ffffff; text-decoration:none; font-size:13.5px; font-weight:600; padding:10px 18px; border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,0.4);">
+      <span>⬇️</span>
+      <span id="lbl-download-qr-modal">Download QR Code</span>
+    </a>
   </div>
 
   <script>
@@ -904,6 +914,9 @@
         document.getElementById("tab-wallet").textContent = isFr ? "Portefeuille" : "Wallet";
         document.getElementById("tab-paylater").textContent = isFr ? "Payer plus tard" : "Pay Later";
         document.getElementById("lbl-scan-app").textContent = isFr ? "Scanner avec toute appli" : "Scan with any app";
+        document.getElementById("lbl-download-qr").textContent = isFr ? "Télécharger QR" : "Download QR";
+        document.getElementById("lbl-download-qr-modal").textContent = isFr ? "Télécharger le QR Code" : "Download QR Code";
+        document.getElementById("btn-enlarge-qr-text").textContent = isFr ? "🔍 Agrandir" : "🔍 Enlarge";
         document.getElementById("lbl-upi-id").textContent = isFr ? "ID UPI / Référence (Optionnel)" : "UPI ID / Transaction Ref (Optional)";
         document.getElementById("input-upi").placeholder = isFr ? "exemple@upi ou référence UTR" : "example@okhdfcbank or 12-digit UTR";
         document.getElementById("lbl-upi-hint").textContent = isFr

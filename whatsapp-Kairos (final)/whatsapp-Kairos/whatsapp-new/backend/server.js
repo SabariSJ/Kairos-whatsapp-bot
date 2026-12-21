@@ -456,6 +456,15 @@ app.get("/api/payments/session/:token", async (req, res) => {
   }
 });
 
+// Direct Download Endpoint for Merchant UPI QR Code Image
+app.get("/api/payments/qr-download", (req, res) => {
+  const qrPath = path.join(mediaDir, "upi_qr.jpg");
+  if (!fs.existsSync(qrPath)) {
+    return res.status(404).json({ success: false, error: "QR image not found" });
+  }
+  return res.download(qrPath, "Kairos_UPI_QR.jpg");
+});
+
 // Poll Payment Status (Auto-updates Checkout UI when Razorpay webhook/API or staff marks Paid)
 app.get("/api/payments/status/:token", async (req, res) => {
   try {
