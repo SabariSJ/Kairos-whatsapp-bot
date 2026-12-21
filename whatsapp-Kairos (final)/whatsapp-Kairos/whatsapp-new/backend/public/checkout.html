@@ -433,10 +433,10 @@
             </div>
           </button>
           <div class="method-panel">
-            <input type="text" class="field-input" id="input-card" value="4111 •••• •••• 1111" aria-label="Card Number" />
+            <input type="text" class="field-input" id="input-card" value="" placeholder="Card Number" maxlength="19" inputmode="numeric" autocomplete="off" aria-label="Card Number" />
             <div class="field-row">
-              <input type="text" class="field-input" value="12/29" aria-label="Expiry" />
-              <input type="password" class="field-input" value="123" aria-label="CVV" />
+              <input type="text" class="field-input" id="input-expiry" value="" placeholder="MM/YY" maxlength="5" inputmode="numeric" autocomplete="off" aria-label="Expiry" />
+              <input type="password" class="field-input" id="input-cvv" value="" placeholder="CVV" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="CVV" />
             </div>
           </div>
         </div>
@@ -451,7 +451,7 @@
             </div>
           </button>
           <div class="method-panel">
-            <input type="text" class="field-input" id="input-upi" value="student@okaxis" placeholder="Enter UPI ID (e.g. name@upi)" />
+            <input type="text" class="field-input" id="input-upi" value="" placeholder="Enter UPI ID (e.g. name@upi)" autocomplete="off" />
           </div>
         </div>
 
