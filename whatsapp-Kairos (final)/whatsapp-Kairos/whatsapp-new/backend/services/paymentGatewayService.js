@@ -365,9 +365,9 @@ async function finalizeSuccessfulPayment({
 
   if (resolvedRegId) {
     try {
-      await paymentService.updatePaymentStatus(resolvedRegId, "Paid", `gateway:${provider}`);
+      await paymentService.updatePaymentStatusByRegistrationId(resolvedRegId, "Paid", `gateway:${provider}`);
     } catch (err) {
-      console.warn("[PaymentGateway] updatePaymentStatus fallback warning:", err.message);
+      console.warn("[PaymentGateway] updatePaymentStatusByRegistrationId warning:", err.message);
     }
   }
 
@@ -400,21 +400,25 @@ async function finalizeSuccessfulPayment({
   });
   const classroomUrl = `${base}/classroom/${session.sessionId}`;
 
-  // Send immediate Unit 1 Classroom CTA button on WhatsApp
-  const title = isFr ? "Accès Unité 1 Débloqué !" : "Unit 1 Access Unlocked!";
-  const body = isFr
-    ? `✅ *Paiement vérifié via ${provider.toUpperCase()} !*\n\nVotre salle de classe pour l'*Unité 1* est prête. Appuyez ci-dessous pour démarrer votre cours :`
-    : `✅ *Payment verified via ${provider.toUpperCase()}!*\n\nYour *Unit 1* classroom is ready now. Tap the button below to start learning:`;
-  const btnText = isFr ? "▶️ Ouvrir Unité 1" : "▶️ Open Unit 1";
-
-  whatsappService.sendCtaUrlButton(
+  // Send the Paid Student Welcome & Course Menu (Image 1 flow: Poster + Start Class / Start from 00:00 / Course Details)
+  const { buildPaidStudentMenu } = require("./chatbotService");
+  const paidMenuMessages = buildPaidStudentMenu(
+    {
+      name: studentName,
+      phone: phone10,
+      course: courseName,
+      paymentStatus: "yes",
+      language: isFr ? "français" : "english",
+      languageCode: isFr ? "fr" : "en"
+    },
     fullPhone || phone10,
-    title,
-    body,
-    btnText,
-    classroomUrl,
-    isFr ? "Flux Sécurisé DRM Kairos" : "Kairos DRM Protected"
-  ).catch(err => console.warn("[PaymentGateway] WhatsApp Unit 1 CTA warning:", err.message));
+    base,
+    isFr ? "fr" : "en"
+  );
+
+  whatsappService
+    .sendMessageSequence(fullPhone || phone10, paidMenuMessages)
+    .catch(err => console.warn("[PaymentGateway] WhatsApp paid menu warning:", err.message));
 
   return {
     alreadyProcessed: false,

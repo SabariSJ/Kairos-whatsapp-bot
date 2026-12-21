@@ -776,6 +776,7 @@ module.exports = {
   formatTime,
   getCourseName,
   getCourseHeaderTitle,
+  buildPaidStudentMenu,
   COURSE_SYLLABUS,
   COURSE_SYLLABUS_FR
 };

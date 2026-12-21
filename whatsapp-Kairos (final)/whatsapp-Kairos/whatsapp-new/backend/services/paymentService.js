@@ -331,7 +331,53 @@ async function updatePaymentStatus(paymentId, newStatus, staffEmail) {
   }
 }
 
+/**
+ * Update (or create) payment status strictly by registration_id so it never
+ * collides with another student's payment_id.
+ */
+async function updatePaymentStatusByRegistrationId(registrationId, newStatus, staffEmail) {
+  if (!registrationId) {
+    throw new Error("registrationId is required.");
+  }
+
+  const existingPay = await query(
+    `SELECT payment_id FROM public.wa_payments WHERE registration_id = $1 ORDER BY payment_id DESC LIMIT 1`,
+    [registrationId]
+  );
+
+  if (existingPay.rowCount > 0) {
+    return updatePaymentStatus(existingPay.rows[0].payment_id, newStatus, staffEmail);
+  }
+
+  const regRes = await query(
+    `SELECT registration_id, language FROM public.wa_registrations WHERE registration_id = $1 LIMIT 1`,
+    [registrationId]
+  );
+  if (regRes.rowCount === 0) {
+    const err = new Error(`Registration record with ID ${registrationId} not found.`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const reg = regRes.rows[0];
+  const courseRes = await query(
+    `SELECT course_id FROM public.wa_courses WHERE language = $1 AND is_active = true ORDER BY course_id ASC LIMIT 1`,
+    [reg.language]
+  );
+  const courseId = courseRes.rowCount > 0 ? courseRes.rows[0].course_id : 1;
+
+  const inserted = await query(
+    `INSERT INTO public.wa_payments (registration_id, course_id, status, updated_by, updated_at)
+     VALUES ($1, $2, 'Pending', $3, NOW())
+     RETURNING payment_id`,
+    [reg.registration_id, courseId, staffEmail || "gateway:razorpay"]
+  );
+
+  return updatePaymentStatus(inserted.rows[0].payment_id, newStatus, staffEmail);
+}
+
 module.exports = {
   getPayments,
-  updatePaymentStatus
+  updatePaymentStatus,
+  updatePaymentStatusByRegistrationId
 };
