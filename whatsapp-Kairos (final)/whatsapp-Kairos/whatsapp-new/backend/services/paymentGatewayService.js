@@ -457,7 +457,12 @@ async function verifyCheckoutCallback(providerName, body = {}, serverBase = null
       providerPaymentId: sandboxPayId,
       amountMinor: tokenPayload.amountMinor,
       currency: tokenPayload.currency,
-      rawPayload: { sandbox: true, verifiedAt: new Date().toISOString() },
+      rawPayload: {
+        sandbox: true,
+        paymentMethod: body.paymentMethod || "upi_qr",
+        upiIdOrRef: body.upiId || null,
+        verifiedAt: new Date().toISOString()
+      },
       serverBase
     });
   }

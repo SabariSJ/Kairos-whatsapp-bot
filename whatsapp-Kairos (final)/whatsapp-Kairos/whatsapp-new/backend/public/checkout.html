@@ -466,25 +466,47 @@
       font-size: 12.5px;
     }
 
-    /* Success + Auto-Redirect Screen */
+    /* Success Payment Receipt (WhatsApp-only flow) */
     .success-pane {
       display: none;
-      padding: 36px 24px;
+      padding: 28px 24px;
       text-align: center;
       margin: auto 0;
     }
-    .success-pane .icon { font-size: 52px; margin-bottom: 12px; }
+    .success-pane .icon { font-size: 50px; margin-bottom: 10px; }
     .success-pane h2 { font-size: 21px; color: #0f172a; margin-bottom: 8px; }
-    .success-pane p { font-size: 14px; color: #475569; line-height: 1.55; margin-bottom: 20px; }
-    .btn-start-now {
-      display: inline-block;
-      padding: 13px 22px;
+    .success-pane p { font-size: 13.5px; color: #475569; line-height: 1.55; margin-bottom: 16px; }
+    .receipt-box {
+      max-width: 360px;
+      margin: 0 auto 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 12.5px;
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid #eef2f7;
+      color: #475569;
+    }
+    .receipt-row:last-child { border-bottom: none; }
+    .receipt-row strong { color: #0f172a; }
+    .wa-notice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
       border-radius: 9px;
-      background: #10b981;
-      color: #ffffff;
-      font-size: 15px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 13px;
       font-weight: 600;
-      text-decoration: none;
     }
 
     /* QR Zoom Lightbox */
@@ -637,11 +659,11 @@
             </div>
 
             <div class="method-box">
-              <div class="field-label" id="lbl-upi-id">UPI ID / Number</div>
-              <input type="text" class="text-input" id="input-upi" value="" placeholder="example@okhdfcbank" autocomplete="off" />
+              <div class="field-label" id="lbl-upi-id">UPI ID / Transaction Ref (Optional)</div>
+              <input type="text" class="text-input" id="input-upi" value="" placeholder="example@okhdfcbank or 12-digit UTR" autocomplete="off" />
               <button type="button" class="btn-verify-pay" data-pay-btn="true" disabled>Verify and Pay</button>
               <div class="helper-hint" id="lbl-upi-hint">
-                Scan the QR code above or enter your UPI ID, then click Verify and Pay to start your class immediately.
+                Scan the QR code above to complete payment, then click Verify and Pay. Your course start menu will be sent to WhatsApp.
               </div>
             </div>
           </div>
@@ -717,12 +739,29 @@
         </div>
       </div>
 
-      <!-- Payment Complete + Auto-Launch Unit 1 Class -->
+      <!-- Payment Complete Receipt (WhatsApp-only class flow) -->
       <div id="success-view" class="success-pane">
         <div class="icon">✅</div>
-        <h2 id="succ-title">Payment Successful!</h2>
-        <p id="succ-desc">Payment confirmed and saved. Starting your Unit 1 class now...</p>
-        <a id="btn-open-class" href="#" class="btn-start-now">▶️ Start Unit 1 Class Now</a>
+        <h2 id="succ-title">Payment Done!</h2>
+        <p id="succ-desc">Your payment has been verified and recorded. Return to WhatsApp to start your class.</p>
+        <div class="receipt-box">
+          <div class="receipt-row">
+            <span id="rcp-lbl-status">Status</span>
+            <strong style="color:#059669;" id="rcp-val-status">Paid ✓</strong>
+          </div>
+          <div class="receipt-row">
+            <span id="rcp-lbl-amount">Amount Paid</span>
+            <strong id="rcp-val-amount">₹1</strong>
+          </div>
+          <div class="receipt-row">
+            <span id="rcp-lbl-tx">Payment ID</span>
+            <strong id="rcp-val-tx">-</strong>
+          </div>
+        </div>
+        <div class="wa-notice-pill" id="wa-return-notice">
+          <span>💬</span>
+          <span>Check WhatsApp and tap Start Class</span>
+        </div>
       </div>
     </div>
   </div>
@@ -857,22 +896,31 @@
         document.getElementById("tab-wallet").textContent = isFr ? "Portefeuille" : "Wallet";
         document.getElementById("tab-paylater").textContent = isFr ? "Payer plus tard" : "Pay Later";
         document.getElementById("lbl-scan-app").textContent = isFr ? "Scanner avec toute appli" : "Scan with any app";
-        document.getElementById("lbl-upi-id").textContent = isFr ? "ID UPI / Numéro" : "UPI ID / Number";
+        document.getElementById("lbl-upi-id").textContent = isFr ? "ID UPI / Référence (Optionnel)" : "UPI ID / Transaction Ref (Optional)";
+        document.getElementById("input-upi").placeholder = isFr ? "exemple@upi ou référence UTR" : "example@okhdfcbank or 12-digit UTR";
         document.getElementById("lbl-upi-hint").textContent = isFr
-          ? "Scannez le QR code ci-dessus ou saisissez votre ID UPI, puis cliquez sur Vérifier et payer pour démarrer votre cours."
-          : "Scan the QR code above or enter your UPI ID, then click Verify and Pay to start your class immediately.";
-        document.getElementById("succ-title").textContent = isFr ? "Paiement Réussi !" : "Payment Successful!";
+          ? "Scannez le QR code ci-dessus pour payer, puis cliquez sur Vérifier et payer. Votre menu de cours sera envoyé sur WhatsApp."
+          : "Scan the QR code above to complete payment, then click Verify and Pay. Your course start menu will be sent to WhatsApp.";
+        document.getElementById("succ-title").textContent = isFr ? "Paiement Effectué !" : "Payment Done!";
         document.getElementById("succ-desc").textContent = isFr
-          ? "Paiement confirmé. Démarrage de votre Unité 1 en cours..."
-          : "Payment confirmed and saved. Starting your Unit 1 class now...";
-        document.getElementById("btn-open-class").textContent = isFr ? "▶️ Démarrer l'Unité 1 maintenant" : "▶️ Start Unit 1 Class Now";
+          ? "Votre paiement a été vérifié et enregistré. Retournez sur WhatsApp pour démarrer votre cours."
+          : "Your payment has been verified and recorded. Return to WhatsApp to start your class.";
+        document.getElementById("rcp-lbl-status").textContent = isFr ? "Statut" : "Status";
+        document.getElementById("rcp-val-status").textContent = isFr ? "Payé ✓" : "Paid ✓";
+        document.getElementById("rcp-lbl-amount").textContent = isFr ? "Montant payé" : "Amount Paid";
+        document.getElementById("rcp-lbl-tx").textContent = isFr ? "ID Paiement" : "Payment ID";
+        document.getElementById("wa-return-notice").querySelector("span:last-child").textContent = isFr
+          ? "Ouvrez WhatsApp et appuyez sur Commencer"
+          : "Check WhatsApp and tap Start Class";
         setPayButtonsDisabled(false, isFr ? "Vérifier et payer" : "Verify and Pay");
       }
 
       async function verifyWithBackend(payload) {
         const isFr = sessionData?.student?.language === "fr";
-        setPayButtonsDisabled(true, isFr ? "Vérification..." : "Verifying Payment...");
+        setPayButtonsDisabled(true, isFr ? "Vérification du paiement..." : "Checking payment status...");
         errorBox.style.display = "none";
+
+        await new Promise((r) => setTimeout(r, 700));
 
         const res = await fetch("/api/payments/verify/" + encodeURIComponent(sessionData.gateway.provider), {
           method: "POST",
@@ -887,16 +935,8 @@
         if (timerHandle) clearInterval(timerHandle);
         checkoutGrid.style.display = "none";
         successView.style.display = "block";
-
-        if (data.classroomUrl) {
-          document.getElementById("btn-open-class").href = data.classroomUrl;
-          // Auto-start the class right away after payment completes
-          setTimeout(() => {
-            window.location.href = data.classroomUrl;
-          }, 1200);
-        } else {
-          document.getElementById("btn-open-class").style.display = "none";
-        }
+        document.getElementById("rcp-val-amount").textContent = sessionData?.gateway?.amountFormatted || "₹1";
+        document.getElementById("rcp-val-tx").textContent = data.providerPaymentId || payload.razorpay_payment_id || "Confirmed";
       }
 
       function launchLiveRazorpayModal() {
