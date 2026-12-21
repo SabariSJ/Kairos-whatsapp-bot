@@ -456,13 +456,44 @@ app.get("/api/payments/session/:token", async (req, res) => {
   }
 });
 
-// Direct Download Endpoint for Merchant UPI QR Code Image
-app.get("/api/payments/qr-download", (req, res) => {
-  const qrPath = path.join(mediaDir, "upi_qr.jpg");
-  if (!fs.existsSync(qrPath)) {
-    return res.status(404).json({ success: false, error: "QR image not found" });
+// Dynamic Fixed-Amount UPI QR PNG Endpoint (encodes am=1&cu=INR so user doesn't type amount)
+app.get("/api/payments/qr-image/:token", async (req, res) => {
+  try {
+    const tokenPayload = paymentGatewayService.verifyCheckoutToken(req.params.token);
+    if (!tokenPayload) {
+      const fallbackPath = path.join(mediaDir, "upi_qr.jpg");
+      if (fs.existsSync(fallbackPath)) return res.sendFile(fallbackPath);
+      return res.status(404).end();
+    }
+    const pngBuffer = await paymentGatewayService.generateUpiQrPngBuffer(tokenPayload);
+    res.set("Content-Type", "image/png");
+    res.set("Cache-Control", "no-store");
+    return res.status(200).send(pngBuffer);
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
   }
-  return res.download(qrPath, "Kairos_UPI_QR.jpg");
+});
+
+// Direct Download Endpoint for Fixed-Amount Merchant UPI QR Code Image
+app.get("/api/payments/qr-download", async (req, res) => {
+  try {
+    const token = req.query.token;
+    const tokenPayload = token ? paymentGatewayService.verifyCheckoutToken(token) : null;
+    if (tokenPayload) {
+      const pngBuffer = await paymentGatewayService.generateUpiQrPngBuffer(tokenPayload);
+      const amtLabel = (Number(tokenPayload.amountMinor || 100) / 100).toFixed(0);
+      res.set("Content-Type", "image/png");
+      res.set("Content-Disposition", `attachment; filename="Kairos_UPI_QR_${amtLabel}INR.png"`);
+      return res.status(200).send(pngBuffer);
+    }
+    const qrPath = path.join(mediaDir, "upi_qr.jpg");
+    if (!fs.existsSync(qrPath)) {
+      return res.status(404).json({ success: false, error: "QR image not found" });
+    }
+    return res.download(qrPath, "Kairos_UPI_QR.jpg");
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
 });
 
 // Poll Payment Status (Auto-updates Checkout UI when Razorpay webhook/API or staff marks Paid)

@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const QRCode = require("qrcode");
 const db = require("../config/db");
 const razorpayAdapter = require("./gateways/razorpayAdapter");
 const paymentService = require("./paymentService");
@@ -602,6 +603,32 @@ async function checkPaymentStatus({ token, orderId = null, serverBase = null }) 
   return { valid: true, paid: false };
 }
 
+/**
+ * Build a standard UPI QR URI with prefilled fixed amount (am=...) so scanning never asks the user to type the fee.
+ */
+function buildUpiPaymentUri(tokenPayload = {}) {
+  const upiId = (process.env.PAYMENT_UPI_ID || "9500406150@hdfc").trim();
+  const payeeName = encodeURIComponent((process.env.PAYMENT_UPI_NAME || "Kairos").trim());
+  const currency = encodeURIComponent(String(tokenPayload.currency || "INR").trim().toUpperCase());
+  const amountMajor = (Number(tokenPayload.amountMinor || 100) / 100).toFixed(2);
+  const note = encodeURIComponent(`Kairos Course Reg ${tokenPayload.registrationId || ""}`.trim());
+  return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${payeeName}&am=${amountMajor}&cu=${currency}&tn=${note}`;
+}
+
+async function generateUpiQrPngBuffer(tokenPayload = {}) {
+  const upiUri = buildUpiPaymentUri(tokenPayload);
+  return QRCode.toBuffer(upiUri, {
+    type: "png",
+    width: 360,
+    margin: 2,
+    errorCorrectionLevel: "M",
+    color: {
+      dark: "#0f172a",
+      light: "#ffffff"
+    }
+  });
+}
+
 module.exports = {
   getActiveProviderName,
   getAdapter,
@@ -614,5 +641,7 @@ module.exports = {
   verifyCheckoutCallback,
   processGatewayWebhook,
   finalizeSuccessfulPayment,
-  checkPaymentStatus
+  checkPaymentStatus,
+  buildUpiPaymentUri,
+  generateUpiQrPngBuffer
 };
