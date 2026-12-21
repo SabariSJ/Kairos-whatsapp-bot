@@ -430,6 +430,26 @@ async function finalizeSuccessfulPayment({
 }
 
 /**
+ * Validate manual UPI Transaction ID / 12-digit UTR so payment cannot be bypassed with blank or dummy text.
+ */
+function validateTransactionId(rawTxId) {
+  const txId = String(rawTxId || "").trim().replace(/\s+/g, "");
+  if (!txId) {
+    return { valid: false, error: "Transaction ID / UTR is required. Please complete the payment and enter your Transaction ID." };
+  }
+  if (txId.includes("@")) {
+    return { valid: false, error: "Please enter the UPI Transaction ID / 12-digit UTR from your payment receipt, not a UPI ID." };
+  }
+  if (!/^[A-Za-z0-9]{10,35}$/.test(txId) || (txId.match(/\d/g) || []).length < 6) {
+    return { valid: false, error: "Invalid Transaction ID / UTR format. Please enter a valid 10–35 character Transaction ID (e.g. 12-digit UTR)." };
+  }
+  if (/^(.)\1+$/.test(txId) || txId === "1234567890" || txId === "123456789012" || txId === "012345678901") {
+    return { valid: false, error: "Please enter a genuine Transaction ID / UTR from your UPI payment receipt." };
+  }
+  return { valid: true, txId };
+}
+
+/**
  * Verify a Checkout payment submission from /pay/:token
  */
 async function verifyCheckoutCallback(providerName, body = {}, serverBase = null) {
@@ -443,9 +463,21 @@ async function verifyCheckoutCallback(providerName, body = {}, serverBase = null
     throw err;
   }
 
-  // Handle Sandbox Demo Payment cleanly when gateway keys are not yet configured
+  // Handle UPI QR / Sandbox Verification cleanly when gateway keys are not yet configured
   if (body.sandbox === true && !adapter.isConfigured() && process.env.PAYMENT_SANDBOX_FALLBACK !== "false") {
-    const sandboxPayId = `pay_sandbox_${Date.now()}`;
+    const txCheck = validateTransactionId(body.transactionId || body.utr || body.upiId);
+    if (!txCheck.valid) {
+      const err = new Error(txCheck.error);
+      err.statusCode = 400;
+      throw err;
+    }
+
+    if (await isPaymentAlreadyProcessed(txCheck.txId)) {
+      const err = new Error("This Transaction ID / UTR has already been used. Please enter a new payment Transaction ID.");
+      err.statusCode = 409;
+      throw err;
+    }
+
     return finalizeSuccessfulPayment({
       provider,
       registrationId: tokenPayload.registrationId,
@@ -454,14 +486,14 @@ async function verifyCheckoutCallback(providerName, body = {}, serverBase = null
       studentName: tokenPayload.name,
       courseName: tokenPayload.course,
       language: tokenPayload.language,
-      providerOrderId: body.razorpay_order_id || `order_sandbox_${Date.now()}`,
-      providerPaymentId: sandboxPayId,
+      providerOrderId: body.razorpay_order_id || `order_qr_${Date.now()}`,
+      providerPaymentId: txCheck.txId,
       amountMinor: tokenPayload.amountMinor,
       currency: tokenPayload.currency,
       rawPayload: {
-        sandbox: true,
+        mode: "upi_qr_manual_ref",
         paymentMethod: body.paymentMethod || "upi_qr",
-        upiIdOrRef: body.upiId || null,
+        transactionId: txCheck.txId,
         verifiedAt: new Date().toISOString()
       },
       serverBase
