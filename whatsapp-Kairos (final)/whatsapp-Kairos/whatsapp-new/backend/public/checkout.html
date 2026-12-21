@@ -652,9 +652,9 @@
                   <code>9500406150@hdfc</code>
                   <button type="button" class="btn-copy-upi" id="btn-copy-upi">Copy</button>
                 </div>
-                <a id="upi-deep-link" href="upi://pay?pa=9500406150@hdfc&pn=Kairos&am=1&cu=INR" class="upi-intent-link">
-                  Open in UPI App →
-                </a>
+                <span class="upi-intent-link" style="cursor:pointer;" id="btn-enlarge-qr-text">
+                  Tap QR to Enlarge &amp; Scan →
+                </span>
               </div>
             </div>
 
@@ -886,6 +886,9 @@
       document.getElementById("qr-zoom-trigger").addEventListener("click", () => {
         qrLightbox.classList.add("open");
       });
+      document.getElementById("btn-enlarge-qr-text").addEventListener("click", () => {
+        qrLightbox.classList.add("open");
+      });
       qrLightbox.addEventListener("click", () => {
         qrLightbox.classList.remove("open");
       });
@@ -1025,10 +1028,6 @@
           document.getElementById("val-course").textContent = data.student.course;
           document.getElementById("val-using-as").textContent =
             (data.student.language === "fr" ? "Compte : " : "Using as ") + data.student.phoneDisplay;
-
-          const majorAmount = (Number(data.gateway.amountMinor || 100) / 100).toFixed(2).replace(/\.00$/, "");
-          document.getElementById("upi-deep-link").href =
-            `upi://pay?pa=9500406150@hdfc&pn=Kairos&am=${majorAmount}&cu=${encodeURIComponent(data.gateway.currency || "INR")}`;
 
           const remainingSec = data.gateway.expiresAt
             ? Math.max(0, Math.floor((data.gateway.expiresAt - Date.now()) / 1000))
