@@ -9,525 +9,727 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #eef2f7;
-      color: #1e293b;
+      background: rgba(15, 23, 42, 0.72);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      color: #0f172a;
     }
-    .rzp-shell {
+
+    /* Official Razorpay Two-Column Modal Shell */
+    .rzp-modal {
       width: 100%;
-      max-width: 400px;
+      max-width: 820px;
+      min-height: 520px;
       background: #ffffff;
-      border-radius: 12px;
+      border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 20px 55px rgba(15, 23, 42, 0.22);
-      border: 1px solid #dbe4f0;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      box-shadow: 0 28px 70px rgba(2, 6, 23, 0.45);
+      position: relative;
+    }
+
+    /* Left Blue Panel */
+    .rzp-left {
+      background: linear-gradient(160deg, #1b6cf2 0%, #0d4ee0 58%, #073bc4 100%);
+      color: #ffffff;
+      padding: 20px 18px 18px;
       display: flex;
       flex-direction: column;
-      max-height: 92vh;
+      position: relative;
+      overflow: hidden;
     }
-    /* Razorpay Blue Header */
-    .rzp-header {
-      background: #1a66e3;
-      color: #ffffff;
-      padding: 14px 16px;
+    .rzp-left::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      bottom: -85px;
+      left: -55px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02));
+      transform: rotate(28deg);
+      border-radius: 26px;
+      pointer-events: none;
+    }
+    .rzp-left::before {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      bottom: 20px;
+      right: -45px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.25), rgba(255, 255, 255, 0.02));
+      transform: rotate(-18deg);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .merchant-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-shrink: 0;
+      gap: 11px;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
     }
-    .rzp-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-    .rzp-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 6px;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.14);
+    .merchant-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 19px;
       font-weight: 700;
+      font-size: 18px;
       color: #ffffff;
       flex-shrink: 0;
     }
-    .rzp-merchant-title {
+    .merchant-name {
       font-size: 16px;
       font-weight: 600;
+      color: #ffffff;
+    }
+    .lang-tag {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    .price-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 20px rgba(7, 30, 84, 0.22);
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .price-label {
+      font-size: 12px;
+      color: #475569;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .price-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+    .course-chip {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #64748b;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .rzp-merchant-sub {
-      font-size: 11.5px;
-      color: rgba(255, 255, 255, 0.85);
-      margin-top: 2px;
-    }
-    .rzp-header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .rzp-badge {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 4px;
-      padding: 3px 7px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #fff;
-    }
 
-    /* Scrollable Checkout Body */
-    .rzp-body {
-      padding: 16px;
-      overflow-y: auto;
-      flex: 1;
+    .user-pill {
       background: #ffffff;
-    }
-    .section-heading {
-      font-size: 14px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 10px;
-    }
-
-    /* UPI QR Card */
-    .qr-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 20px;
-      background: #ffffff;
-    }
-    .qr-frame {
-      position: relative;
-      width: 114px;
-      height: 114px;
-      padding: 7px;
-      border-radius: 6px;
-      background: #ffffff;
-      border: 1px solid #f1f5f9;
-      flex-shrink: 0;
-    }
-    .qr-corner {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      border-color: #2563eb;
-      border-style: solid;
-    }
-    .qr-tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
-    .qr-tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
-    .qr-bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
-    .qr-br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
-    .qr-info {
+      color: #1e293b;
+      border-radius: 10px;
+      padding: 10px 13px;
       font-size: 12.5px;
-      color: #475569;
-      line-height: 1.45;
-    }
-    .upi-apps {
+      font-weight: 500;
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin: 8px 0 10px;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(7, 30, 84, 0.16);
+      position: relative;
+      z-index: 1;
     }
-    .upi-pill {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 999px;
-      border: 1px solid #e2e8f0;
-      background: #f8fafc;
-      color: #334155;
-    }
-    .qr-timer {
-      font-size: 11.5px;
-      color: #64748b;
-    }
-    .qr-timer strong {
-      color: #dc2626;
-      font-weight: 600;
+    .user-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    /* Payment Methods List */
-    .methods-list {
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #ffffff;
-    }
-    .method-item {
-      border-bottom: 1px solid #e2e8f0;
-      transition: background 0.15s ease;
-    }
-    .method-item:last-child { border-bottom: none; }
-    .method-btn {
-      width: 100%;
-      background: transparent;
-      border: none;
-      padding: 13px 14px;
+    .secured-footer {
+      margin-top: auto;
+      padding-top: 24px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.9);
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 5px;
+      position: relative;
+      z-index: 1;
+    }
+    .secured-footer strong {
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    /* Right White Panel */
+    .rzp-right {
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      min-width: 0;
+    }
+    .right-topbar {
+      padding: 16px 20px;
+      border-bottom: 1px solid #eef2f7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .right-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #64748b;
+      font-size: 16px;
+    }
+
+    .right-content-grid {
+      display: grid;
+      grid-template-columns: 195px 1fr;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Sidebar Method Tabs */
+    .method-tabs {
+      background: #f8fafc;
+      border-right: 1px solid #eef2f7;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tab-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #334155;
       cursor: pointer;
       text-align: left;
+      transition: background 0.14s ease, color 0.14s ease;
     }
-    .method-btn:hover { background: #f8fafc; }
-    .method-item.active {
-      background: #f0f6ff;
-      box-shadow: inset 3px 0 0 #1a66e3;
+    .tab-btn:hover { background: #eff4fb; }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border-left: 3px solid #1968f0;
     }
-    .method-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
-      background: #eff6ff;
-      color: #1a66e3;
+    .tab-mini-badges {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    /* Right Active Option Pane */
+    .pane-area {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pane-heading {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #eef2ff;
+      color: #1e40af;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #dbeafe;
+    }
+    .timer-pill.expiring {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    /* UPI QR Card with User's Real QR Code */
+    .qr-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fbff;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .qr-img-wrap {
+      width: 128px;
+      height: 152px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #141b29;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
-      flex-shrink: 0;
     }
-    .method-title {
-      font-size: 14px;
-      font-weight: 500;
-      color: #1e293b;
-    }
-    .method-sub {
-      font-size: 11.5px;
-      color: #64748b;
-      margin-top: 3px;
-    }
-    .method-panel {
-      display: none;
-      padding: 0 14px 13px 59px;
-    }
-    .method-item.active .method-panel {
+    .qr-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
-    .field-input {
-      width: 100%;
-      padding: 8px 10px;
-      font-size: 13px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      outline: none;
-      background: #fff;
-      color: #0f172a;
+    .qr-details {
+      flex: 1;
+      min-width: 0;
     }
-    .field-input:focus { border-color: #1a66e3; }
-    .field-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .chip-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
-    .bank-chip {
-      padding: 5px 10px;
-      font-size: 11.5px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: #fff;
-      cursor: pointer;
-      color: #334155;
-    }
-    .bank-chip.selected {
-      border-color: #1a66e3;
-      background: #dbeafe;
-      color: #1e40af;
-      font-weight: 600;
-    }
-
-    /* Order Details Drawer */
-    .details-drawer {
-      display: none;
-      padding: 10px 16px;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
-      font-size: 12px;
+    .scan-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
       color: #475569;
+      text-transform: uppercase;
+      margin-bottom: 8px;
     }
-    .details-drawer.open { display: block; }
-    .details-line {
+    .app-pills {
       display: flex;
-      justify-content: space-between;
-      padding: 3px 0;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
     }
-
-    /* Sticky Bottom Bar */
-    .rzp-footer {
-      border-top: 1px solid #e2e8f0;
+    .app-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
       background: #ffffff;
-      padding: 10px 14px;
+      border: 1px solid #dbe4f0;
+      color: #1e293b;
+    }
+    .upi-copy-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-shrink: 0;
+      gap: 6px;
+      font-size: 12px;
+      color: #334155;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 6px 9px;
+      margin-bottom: 8px;
     }
-    .price-block { min-width: 90px; }
-    .price-amount {
-      font-size: 16px;
+    .upi-copy-row code {
       font-weight: 700;
       color: #0f172a;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .view-details-link {
-      font-size: 11.5px;
-      color: #64748b;
+    .btn-copy-upi {
+      margin-left: auto;
+      border: none;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
       cursor: pointer;
-      border: none;
-      background: none;
-      padding: 0;
-      text-decoration: underline;
     }
-    .btn-pay-now {
-      flex: 1;
-      background: #1a66e3;
-      color: #ffffff;
+    .upi-intent-link {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1968f0;
+      text-decoration: none;
+    }
+
+    /* Form Box (UPI ID / Card / Bank / Wallet) */
+    .method-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .text-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: #0f172a;
+      outline: none;
+      background: #ffffff;
+    }
+    .text-input:focus { border-color: #1968f0; }
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .chips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .opt-chip {
+      padding: 10px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      text-align: center;
+    }
+    .opt-chip.selected {
+      background: #eff6ff;
+      border-color: #1968f0;
+      color: #1d4ed8;
+    }
+
+    .btn-verify-pay {
+      width: 100%;
+      padding: 13px 16px;
       border: none;
-      border-radius: 6px;
-      padding: 12px 18px;
-      font-size: 14.5px;
+      border-radius: 8px;
+      background: #0d1424;
+      color: #ffffff;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(26, 102, 227, 0.28);
       transition: background 0.15s ease, opacity 0.15s ease;
     }
-    .btn-pay-now:hover:not(:disabled) { background: #1557c7; }
-    .btn-pay-now:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-verify-pay:hover:not(:disabled) { background: #1e293b; }
+    .btn-verify-pay:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Error & Success Views */
+    .helper-hint {
+      font-size: 11.5px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+
     .error-banner {
       display: none;
-      margin-top: 12px;
       padding: 10px 12px;
-      border-radius: 6px;
+      border-radius: 8px;
       background: #fef2f2;
       border: 1px solid #fecaca;
       color: #b91c1c;
       font-size: 12.5px;
     }
-    .status-view {
+
+    /* Success + Auto-Redirect Screen */
+    .success-pane {
       display: none;
-      padding: 32px 20px;
+      padding: 36px 24px;
       text-align: center;
+      margin: auto 0;
     }
-    .status-view .icon { font-size: 48px; margin-bottom: 12px; }
-    .status-view h2 { font-size: 20px; color: #0f172a; margin-bottom: 8px; }
-    .status-view p { font-size: 13.5px; color: #475569; line-height: 1.55; margin-bottom: 18px; }
-    .btn-classroom {
+    .success-pane .icon { font-size: 52px; margin-bottom: 12px; }
+    .success-pane h2 { font-size: 21px; color: #0f172a; margin-bottom: 8px; }
+    .success-pane p { font-size: 14px; color: #475569; line-height: 1.55; margin-bottom: 20px; }
+    .btn-start-now {
       display: inline-block;
-      width: 100%;
-      padding: 12px 16px;
+      padding: 13px 22px;
+      border-radius: 9px;
       background: #10b981;
       color: #ffffff;
-      border-radius: 8px;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 600;
       text-decoration: none;
+    }
+
+    /* QR Zoom Lightbox */
+    .qr-lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      z-index: 99;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .qr-lightbox.open { display: flex; }
+    .qr-lightbox img {
+      max-width: 340px;
+      width: 100%;
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 720px) {
+      body { padding: 8px; }
+      .rzp-modal {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .rzp-left {
+        padding: 16px;
+      }
+      .rzp-left::after, .rzp-left::before { display: none; }
+      .secured-footer { padding-top: 10px; }
+      .right-content-grid { grid-template-columns: 1fr; }
+      .method-tabs {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid #eef2f7;
+        padding: 8px;
+      }
+      .tab-btn {
+        width: auto;
+        white-space: nowrap;
+        padding: 8px 12px;
+        font-size: 12.5px;
+      }
+      .tab-btn.active {
+        border-left: none;
+        border-bottom: 2.5px solid #1968f0;
+      }
+      .tab-mini-badges { display: none; }
+      .qr-box { flex-direction: column; align-items: flex-start; }
+      .qr-img-wrap { width: 150px; height: 178px; align-self: center; }
     }
   </style>
 </head>
 <body>
-  <div class="rzp-shell">
-    <!-- Blue Razorpay Header -->
-    <div class="rzp-header">
-      <div class="rzp-brand">
-        <div class="rzp-logo">K</div>
-        <div style="min-width:0;">
-          <div class="rzp-merchant-title" id="merchant-name">Kairos</div>
-          <div class="rzp-merchant-sub" id="merchant-sub">Razorpay Trusted Business</div>
-        </div>
+  <div class="rzp-modal">
+    <!-- Left Official Razorpay Blue Panel -->
+    <div class="rzp-left">
+      <div class="merchant-row">
+        <div class="merchant-icon">K</div>
+        <div class="merchant-name">Kairos</div>
+        <span class="lang-tag" id="lang-badge">EN</span>
       </div>
-      <div class="rzp-header-right">
-        <span class="rzp-badge" id="lang-badge">EN</span>
+
+      <div class="price-card">
+        <div class="price-label" id="lbl-price-summary">Price Summary</div>
+        <div class="price-value" id="val-amount">₹499</div>
+        <div class="course-chip" id="val-course">Business Success Class</div>
+      </div>
+
+      <div class="user-pill">
+        <span class="user-pill-left">
+          <span>👤</span>
+          <span id="val-using-as">Using as +91</span>
+        </span>
+        <span>›</span>
+      </div>
+
+      <div class="secured-footer">
+        <span id="lbl-secured">Secured by</span> <strong>⚡ Razorpay</strong>
       </div>
     </div>
 
-    <!-- Main Payment Screen -->
-    <div id="checkout-view" class="rzp-body">
-      <div class="section-heading" id="lbl-qr-heading">Pay With UPI QR</div>
-
-      <div class="qr-card">
-        <div class="qr-frame" title="Scan UPI QR">
-          <span class="qr-corner qr-tl"></span>
-          <span class="qr-corner qr-tr"></span>
-          <span class="qr-corner qr-bl"></span>
-          <span class="qr-corner qr-br"></span>
-          <svg viewBox="0 0 100 100" width="100%" height="100%" aria-label="UPI QR Code">
-            <rect width="100" height="100" fill="#fff"/>
-            <rect x="6" y="6" width="26" height="26" fill="none" stroke="#111" stroke-width="4"/>
-            <rect x="13" y="13" width="12" height="12" fill="#111"/>
-            <rect x="68" y="6" width="26" height="26" fill="none" stroke="#111" stroke-width="4"/>
-            <rect x="75" y="13" width="12" height="12" fill="#111"/>
-            <rect x="6" y="68" width="26" height="26" fill="none" stroke="#111" stroke-width="4"/>
-            <rect x="13" y="75" width="12" height="12" fill="#111"/>
-            <rect x="40" y="8" width="6" height="6" fill="#111"/>
-            <rect x="52" y="8" width="8" height="6" fill="#111"/>
-            <rect x="40" y="20" width="12" height="6" fill="#111"/>
-            <rect x="56" y="22" width="6" height="10" fill="#111"/>
-            <rect x="8" y="40" width="10" height="6" fill="#111"/>
-            <rect x="24" y="40" width="8" height="8" fill="#111"/>
-            <rect x="40" y="38" width="14" height="14" fill="#111"/>
-            <rect x="44" y="42" width="6" height="6" fill="#fff"/>
-            <rect x="60" y="40" width="8" height="6" fill="#111"/>
-            <rect x="74" y="38" width="18" height="6" fill="#111"/>
-            <rect x="8" y="54" width="6" height="8" fill="#111"/>
-            <rect x="20" y="52" width="14" height="8" fill="#111"/>
-            <rect x="60" y="52" width="10" height="10" fill="#111"/>
-            <rect x="76" y="52" width="16" height="6" fill="#111"/>
-            <rect x="40" y="60" width="12" height="6" fill="#111"/>
-            <rect x="40" y="72" width="8" height="12" fill="#111"/>
-            <rect x="54" y="68" width="12" height="8" fill="#111"/>
-            <rect x="72" y="68" width="8" height="14" fill="#111"/>
-            <rect x="86" y="68" width="8" height="8" fill="#111"/>
-            <rect x="54" y="82" width="14" height="12" fill="#111"/>
-            <rect x="74" y="86" width="18" height="8" fill="#111"/>
-          </svg>
-        </div>
-        <div class="qr-info">
-          <div id="lbl-qr-scan">Scan the QR using any UPI app on your phone.</div>
-          <div class="upi-apps">
-            <span class="upi-pill">GPay</span>
-            <span class="upi-pill">PhonePe</span>
-            <span class="upi-pill">Paytm</span>
-            <span class="upi-pill">BHIM</span>
-          </div>
-          <div class="qr-timer">
-            <span id="lbl-qr-valid">QR Code is valid for</span> <strong id="qr-countdown">05:00</strong> <span id="lbl-qr-mins">minutes</span>
-          </div>
+    <!-- Right White Payment Panel -->
+    <div class="rzp-right">
+      <div class="right-topbar">
+        <div class="right-title" id="lbl-payment-options">Payment Options</div>
+        <div class="topbar-actions">
+          <span>•••</span>
         </div>
       </div>
 
-      <div class="section-heading" id="lbl-more-methods">Cards, UPI &amp; More</div>
-
-      <div class="methods-list">
-        <!-- Card -->
-        <div class="method-item" data-method="card">
-          <button type="button" class="method-btn">
-            <span class="method-icon">💳</span>
-            <div>
-              <div class="method-title" id="lbl-card">Card</div>
-              <div class="method-sub">Visa, MasterCard, RuPay, Maestro</div>
-            </div>
+      <div id="checkout-grid" class="right-content-grid">
+        <!-- Payment Method Sidebar Tabs -->
+        <div class="method-tabs">
+          <button type="button" class="tab-btn active" data-tab="recommended">
+            <span id="tab-recommended">Recommended</span>
           </button>
-          <div class="method-panel">
-            <input type="text" class="field-input" id="input-card" value="" placeholder="Card Number" maxlength="19" inputmode="numeric" autocomplete="off" aria-label="Card Number" />
-            <div class="field-row">
-              <input type="text" class="field-input" id="input-expiry" value="" placeholder="MM/YY" maxlength="5" inputmode="numeric" autocomplete="off" aria-label="Expiry" />
-              <input type="password" class="field-input" id="input-cvv" value="" placeholder="CVV" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="CVV" />
-            </div>
-          </div>
-        </div>
-
-        <!-- UPI / QR -->
-        <div class="method-item active" data-method="upi">
-          <button type="button" class="method-btn">
-            <span class="method-icon">⚡</span>
-            <div>
-              <div class="method-title" id="lbl-upi">UPI / QR</div>
-              <div class="method-sub">GPay, PhonePe, Paytm, BHIM</div>
-            </div>
+          <button type="button" class="tab-btn" data-tab="upi">
+            <span id="tab-upi">UPI</span>
+            <span class="tab-mini-badges">GPay • Paytm</span>
           </button>
-          <div class="method-panel">
-            <input type="text" class="field-input" id="input-upi" value="" placeholder="Enter UPI ID (e.g. name@upi)" autocomplete="off" />
-          </div>
-        </div>
-
-        <!-- Netbanking -->
-        <div class="method-item" data-method="netbanking">
-          <button type="button" class="method-btn">
-            <span class="method-icon">🏦</span>
-            <div>
-              <div class="method-title" id="lbl-netbanking">Netbanking</div>
-              <div class="method-sub" id="lbl-netbanking-sub">All Indian banks</div>
-            </div>
+          <button type="button" class="tab-btn" data-tab="card">
+            <span id="tab-cards">Cards</span>
+            <span class="tab-mini-badges">Visa • MC</span>
           </button>
-          <div class="method-panel">
-            <div class="chip-row">
-              <button type="button" class="bank-chip selected">HDFC</button>
-              <button type="button" class="bank-chip">ICICI</button>
-              <button type="button" class="bank-chip">SBI</button>
-              <button type="button" class="bank-chip">Axis</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Wallet -->
-        <div class="method-item" data-method="wallet">
-          <button type="button" class="method-btn">
-            <span class="method-icon">👛</span>
-            <div>
-              <div class="method-title" id="lbl-wallet">Wallet</div>
-              <div class="method-sub">Mobikwik &amp; more</div>
-            </div>
+          <button type="button" class="tab-btn" data-tab="netbanking">
+            <span id="tab-netbanking">Netbanking</span>
           </button>
-          <div class="method-panel">
-            <div class="chip-row">
-              <button type="button" class="bank-chip selected">Mobikwik</button>
-              <button type="button" class="bank-chip">Freecharge</button>
-              <button type="button" class="bank-chip">PayZapp</button>
+          <button type="button" class="tab-btn" data-tab="wallet">
+            <span id="tab-wallet">Wallet</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="paylater">
+            <span id="tab-paylater">Pay Later</span>
+          </button>
+        </div>
+
+        <!-- Active Method Details -->
+        <div class="pane-area">
+          <!-- Recommended / UPI Pane -->
+          <div id="pane-upi" class="method-pane">
+            <div class="pane-header" style="margin-bottom:10px;">
+              <span class="pane-heading" id="lbl-upi-qr">UPI QR</span>
+              <span class="timer-pill" id="timer-pill">⏱️ <span id="qr-countdown">05:00</span></span>
+            </div>
+
+            <div class="qr-box" style="margin-bottom:14px;">
+              <div class="qr-img-wrap" id="qr-zoom-trigger" title="Tap to enlarge QR">
+                <img src="/media/upi_qr.jpg" alt="SABARI S J UPI QR (9500406150@hdfc)" />
+              </div>
+              <div class="qr-details">
+                <div class="scan-label" id="lbl-scan-app">Scan with any app</div>
+                <div class="app-pills">
+                  <span class="app-pill">GPay</span>
+                  <span class="app-pill">PhonePe</span>
+                  <span class="app-pill">Paytm</span>
+                  <span class="app-pill">BHIM</span>
+                </div>
+                <div class="upi-copy-row">
+                  <code>9500406150@hdfc</code>
+                  <button type="button" class="btn-copy-upi" id="btn-copy-upi">Copy</button>
+                </div>
+                <a id="upi-deep-link" href="upi://pay?pa=9500406150@hdfc&pn=Kairos&am=499&cu=INR" class="upi-intent-link">
+                  Open in UPI App →
+                </a>
+              </div>
+            </div>
+
+            <div class="method-box">
+              <div class="field-label" id="lbl-upi-id">UPI ID / Number</div>
+              <input type="text" class="text-input" id="input-upi" value="" placeholder="example@okhdfcbank" autocomplete="off" />
+              <button type="button" class="btn-verify-pay" data-pay-btn="true" disabled>Verify and Pay</button>
+              <div class="helper-hint" id="lbl-upi-hint">
+                Scan the QR code above or enter your UPI ID, then click Verify and Pay to start your class immediately.
+              </div>
             </div>
           </div>
+
+          <!-- Cards Pane -->
+          <div id="pane-card" class="method-pane" style="display:none;">
+            <div class="pane-header" style="margin-bottom:10px;">
+              <span class="pane-heading" id="lbl-card-heading">Add Card Details</span>
+              <span class="timer-pill">⏱️ <span class="qr-countdown-sync">05:00</span></span>
+            </div>
+            <div class="method-box">
+              <input type="text" class="text-input" id="input-card" value="" placeholder="Card Number" maxlength="19" inputmode="numeric" autocomplete="off" />
+              <div class="input-row">
+                <input type="text" class="text-input" id="input-expiry" value="" placeholder="MM / YY" maxlength="5" inputmode="numeric" autocomplete="off" />
+                <input type="password" class="text-input" id="input-cvv" value="" placeholder="CVV" maxlength="4" inputmode="numeric" autocomplete="off" />
+              </div>
+              <button type="button" class="btn-verify-pay" data-pay-btn="true" disabled>Verify and Pay</button>
+            </div>
+          </div>
+
+          <!-- Netbanking Pane -->
+          <div id="pane-netbanking" class="method-pane" style="display:none;">
+            <div class="pane-header" style="margin-bottom:10px;">
+              <span class="pane-heading" id="lbl-nb-heading">Select Bank</span>
+              <span class="timer-pill">⏱️ <span class="qr-countdown-sync">05:00</span></span>
+            </div>
+            <div class="method-box">
+              <div class="chips-grid">
+                <button type="button" class="opt-chip selected">HDFC Bank</button>
+                <button type="button" class="opt-chip">ICICI Bank</button>
+                <button type="button" class="opt-chip">State Bank of India</button>
+                <button type="button" class="opt-chip">Axis Bank</button>
+              </div>
+              <button type="button" class="btn-verify-pay" data-pay-btn="true" disabled>Verify and Pay</button>
+            </div>
+          </div>
+
+          <!-- Wallet Pane -->
+          <div id="pane-wallet" class="method-pane" style="display:none;">
+            <div class="pane-header" style="margin-bottom:10px;">
+              <span class="pane-heading" id="lbl-wallet-heading">Select Wallet</span>
+              <span class="timer-pill">⏱️ <span class="qr-countdown-sync">05:00</span></span>
+            </div>
+            <div class="method-box">
+              <div class="chips-grid">
+                <button type="button" class="opt-chip selected">Mobikwik</button>
+                <button type="button" class="opt-chip">Airtel Money</button>
+                <button type="button" class="opt-chip">Freecharge</button>
+                <button type="button" class="opt-chip">PayZapp</button>
+              </div>
+              <button type="button" class="btn-verify-pay" data-pay-btn="true" disabled>Verify and Pay</button>
+            </div>
+          </div>
+
+          <!-- Pay Later Pane -->
+          <div id="pane-paylater" class="method-pane" style="display:none;">
+            <div class="pane-header" style="margin-bottom:10px;">
+              <span class="pane-heading" id="lbl-pl-heading">Pay Later</span>
+              <span class="timer-pill">⏱️ <span class="qr-countdown-sync">05:00</span></span>
+            </div>
+            <div class="method-box">
+              <div class="chips-grid">
+                <button type="button" class="opt-chip selected">Simpl</button>
+                <button type="button" class="opt-chip">LazyPay</button>
+                <button type="button" class="opt-chip">ICICI PayLater</button>
+                <button type="button" class="opt-chip">Amazon Pay Later</button>
+              </div>
+              <button type="button" class="btn-verify-pay" data-pay-btn="true" disabled>Verify and Pay</button>
+            </div>
+          </div>
+
+          <div id="error-box" class="error-banner"></div>
         </div>
       </div>
 
-      <div id="error-box" class="error-banner"></div>
+      <!-- Payment Complete + Auto-Launch Unit 1 Class -->
+      <div id="success-view" class="success-pane">
+        <div class="icon">✅</div>
+        <h2 id="succ-title">Payment Successful!</h2>
+        <p id="succ-desc">Payment confirmed and saved. Starting your Unit 1 class now...</p>
+        <a id="btn-open-class" href="#" class="btn-start-now">▶️ Start Unit 1 Class Now</a>
+      </div>
     </div>
+  </div>
 
-    <!-- Collapsible View Details -->
-    <div id="details-drawer" class="details-drawer">
-      <div class="details-line">
-        <span id="lbl-det-student">Student</span>
-        <strong id="det-student">-</strong>
-      </div>
-      <div class="details-line">
-        <span id="lbl-det-course">Course</span>
-        <strong id="det-course">-</strong>
-      </div>
-      <div class="details-line">
-        <span id="lbl-det-phone">WhatsApp</span>
-        <strong id="det-phone">-</strong>
-      </div>
-    </div>
-
-    <!-- Sticky Bottom Bar -->
-    <div id="checkout-footer" class="rzp-footer">
-      <div class="price-block">
-        <div class="price-amount" id="val-amount">₹ 499</div>
-        <button type="button" class="view-details-link" id="btn-view-details">View Details</button>
-      </div>
-      <button type="button" class="btn-pay-now" id="btn-pay" disabled>Pay Now</button>
-    </div>
-
-    <!-- Success View -->
-    <div id="success-view" class="status-view">
-      <div class="icon">✅</div>
-      <h2 id="succ-title">Payment Successful!</h2>
-      <p id="succ-desc">Your payment has been verified. Your Unit 1 classroom access link has been sent directly to your WhatsApp.</p>
-      <a id="btn-open-class" href="#" class="btn-classroom">▶️ Open Unit 1 Classroom</a>
-    </div>
+  <!-- Enlarged QR Preview on Tap -->
+  <div id="qr-lightbox" class="qr-lightbox" title="Tap anywhere to close">
+    <img src="/media/upi_qr.jpg" alt="SABARI S J UPI QR" />
   </div>
 
   <script>
@@ -535,29 +737,41 @@
       const pathParts = window.location.pathname.split("/").filter(Boolean);
       const token = pathParts[pathParts.length - 1] || "";
 
-      const checkoutView = document.getElementById("checkout-view");
-      const checkoutFooter = document.getElementById("checkout-footer");
+      const checkoutGrid = document.getElementById("checkout-grid");
       const successView = document.getElementById("success-view");
-      const detailsDrawer = document.getElementById("details-drawer");
-      const btnViewDetails = document.getElementById("btn-view-details");
-      const btnPay = document.getElementById("btn-pay");
       const errorBox = document.getElementById("error-box");
+      const timerPill = document.getElementById("timer-pill");
+      const payButtons = Array.from(document.querySelectorAll('[data-pay-btn="true"]'));
+      const qrLightbox = document.getElementById("qr-lightbox");
 
       let sessionData = null;
+      let activeMethod = "recommended";
+      let secondsLeft = 5 * 60;
+      let timerHandle = null;
 
       function showError(msg) {
         errorBox.textContent = msg;
         errorBox.style.display = "block";
       }
 
-      // 5-minute countdown timer synced with backend token expiration
-      let secondsLeft = 5 * 60;
-      let timerHandle = null;
+      function setPayButtonsDisabled(disabled, label) {
+        payButtons.forEach((btn) => {
+          btn.disabled = disabled;
+          if (label) btn.textContent = label;
+        });
+      }
 
       function updateCountdownDisplay() {
         const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
         const secs = String(secondsLeft % 60).padStart(2, "0");
-        document.getElementById("qr-countdown").textContent = mins + ":" + secs;
+        const text = mins + ":" + secs;
+        document.getElementById("qr-countdown").textContent = text;
+        document.querySelectorAll(".qr-countdown-sync").forEach((el) => {
+          el.textContent = text;
+        });
+        if (secondsLeft <= 60) {
+          timerPill.classList.add("expiring");
+        }
       }
 
       function handleExpiredSession() {
@@ -566,11 +780,12 @@
           timerHandle = null;
         }
         const isFr = sessionData?.student?.language === "fr";
-        btnPay.disabled = true;
-        btnPay.textContent = isFr ? "Expiré" : "Expired";
-        showError(isFr
-          ? "Ce lien de paiement a expiré (limite de 5 minutes). Veuillez envoyer Bonjour sur WhatsApp pour obtenir un nouveau lien."
-          : "This payment session has expired (5 minutes limit). Please send Hi on WhatsApp for a fresh payment link.");
+        setPayButtonsDisabled(true, isFr ? "Session Expirée" : "Session Expired");
+        showError(
+          isFr
+            ? "Ce lien de paiement a expiré (limite de 5 minutes). Veuillez envoyer Bonjour sur WhatsApp pour un nouveau lien."
+            : "This payment session has expired (5 minutes limit). Please send Hi on WhatsApp for a fresh payment link."
+        );
       }
 
       function startCountdown(initialSeconds) {
@@ -584,64 +799,79 @@
         timerHandle = setInterval(() => {
           if (secondsLeft > 0) secondsLeft--;
           updateCountdownDisplay();
-          if (secondsLeft <= 0) {
-            handleExpiredSession();
-          }
+          if (secondsLeft <= 0) handleExpiredSession();
         }, 1000);
       }
 
-      updateCountdownDisplay();
+      // Sidebar tab switching
+      document.querySelectorAll(".tab-btn").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          activeMethod = tab.dataset.tab;
 
-      // Method selection & bank/wallet chips
-      document.querySelectorAll(".method-item .method-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".method-item").forEach((el) => el.classList.remove("active"));
-          btn.closest(".method-item").classList.add("active");
+          document.querySelectorAll(".method-pane").forEach((p) => (p.style.display = "none"));
+          if (activeMethod === "recommended" || activeMethod === "upi") {
+            document.getElementById("pane-upi").style.display = "block";
+          } else {
+            const target = document.getElementById("pane-" + activeMethod);
+            if (target) target.style.display = "block";
+          }
         });
       });
 
-      document.querySelectorAll(".chip-row .bank-chip").forEach((chip) => {
+      // Bank/Wallet option chips
+      document.querySelectorAll(".chips-grid .opt-chip").forEach((chip) => {
         chip.addEventListener("click", () => {
-          const row = chip.closest(".chip-row");
-          row.querySelectorAll(".bank-chip").forEach((c) => c.classList.remove("selected"));
+          const grid = chip.closest(".chips-grid");
+          grid.querySelectorAll(".opt-chip").forEach((c) => c.classList.remove("selected"));
           chip.classList.add("selected");
         });
       });
 
-      btnViewDetails.addEventListener("click", () => {
-        detailsDrawer.classList.toggle("open");
+      // Copy UPI ID
+      document.getElementById("btn-copy-upi").addEventListener("click", function () {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText("9500406150@hdfc").catch(() => {});
+        }
+        this.textContent = "Copied!";
+        setTimeout(() => { this.textContent = "Copy"; }, 1500);
+      });
+
+      // Enlarge QR modal
+      document.getElementById("qr-zoom-trigger").addEventListener("click", () => {
+        qrLightbox.classList.add("open");
+      });
+      qrLightbox.addEventListener("click", () => {
+        qrLightbox.classList.remove("open");
       });
 
       function applyLanguage(lang) {
         const isFr = lang === "fr";
         document.getElementById("lang-badge").textContent = isFr ? "FR" : "EN";
-        document.getElementById("merchant-sub").textContent = isFr ? "Paiement Sécurisé Razorpay" : "Razorpay Trusted Business";
-        document.getElementById("lbl-qr-heading").textContent = isFr ? "Payer avec QR UPI" : "Pay With UPI QR";
-        document.getElementById("lbl-qr-scan").textContent = isFr
-          ? "Scannez le QR code avec votre application de paiement."
-          : "Scan the QR using any UPI app on your phone.";
-        document.getElementById("lbl-qr-valid").textContent = isFr ? "Code QR valide pendant" : "QR Code is valid for";
-        document.getElementById("lbl-qr-mins").textContent = isFr ? "minutes" : "minutes";
-        document.getElementById("lbl-more-methods").textContent = isFr ? "Cartes, UPI et Plus" : "Cards, UPI & More";
-        document.getElementById("lbl-card").textContent = isFr ? "Carte bancaire" : "Card";
-        document.getElementById("lbl-netbanking").textContent = isFr ? "Virement bancaire" : "Netbanking";
-        document.getElementById("lbl-netbanking-sub").textContent = isFr ? "Toutes les banques" : "All Indian banks";
-        document.getElementById("lbl-wallet").textContent = isFr ? "Portefeuille mobile" : "Wallet";
-        document.getElementById("btn-view-details").textContent = isFr ? "Voir détails" : "View Details";
-        document.getElementById("btn-pay").textContent = isFr ? "Payer" : "Pay Now";
-        document.getElementById("lbl-det-student").textContent = isFr ? "Étudiant" : "Student";
-        document.getElementById("lbl-det-course").textContent = isFr ? "Formation" : "Course";
+        document.getElementById("lbl-price-summary").textContent = isFr ? "Récapitulatif" : "Price Summary";
+        document.getElementById("lbl-payment-options").textContent = isFr ? "Options de paiement" : "Payment Options";
+        document.getElementById("tab-recommended").textContent = isFr ? "Recommandé" : "Recommended";
+        document.getElementById("tab-cards").textContent = isFr ? "Cartes" : "Cards";
+        document.getElementById("tab-netbanking").textContent = isFr ? "Virement" : "Netbanking";
+        document.getElementById("tab-wallet").textContent = isFr ? "Portefeuille" : "Wallet";
+        document.getElementById("tab-paylater").textContent = isFr ? "Payer plus tard" : "Pay Later";
+        document.getElementById("lbl-scan-app").textContent = isFr ? "Scanner avec toute appli" : "Scan with any app";
+        document.getElementById("lbl-upi-id").textContent = isFr ? "ID UPI / Numéro" : "UPI ID / Number";
+        document.getElementById("lbl-upi-hint").textContent = isFr
+          ? "Scannez le QR code ci-dessus ou saisissez votre ID UPI, puis cliquez sur Vérifier et payer pour démarrer votre cours."
+          : "Scan the QR code above or enter your UPI ID, then click Verify and Pay to start your class immediately.";
         document.getElementById("succ-title").textContent = isFr ? "Paiement Réussi !" : "Payment Successful!";
         document.getElementById("succ-desc").textContent = isFr
-          ? "Votre paiement a été vérifié. Le lien d'accès à l'Unité 1 vient d'être envoyé sur votre WhatsApp."
-          : "Your payment has been verified. Your Unit 1 classroom access link has been sent directly to your WhatsApp.";
-        document.getElementById("btn-open-class").textContent = isFr ? "▶️ Ouvrir Unité 1" : "▶️ Open Unit 1 Classroom";
+          ? "Paiement confirmé. Démarrage de votre Unité 1 en cours..."
+          : "Payment confirmed and saved. Starting your Unit 1 class now...";
+        document.getElementById("btn-open-class").textContent = isFr ? "▶️ Démarrer l'Unité 1 maintenant" : "▶️ Start Unit 1 Class Now";
+        setPayButtonsDisabled(false, isFr ? "Vérifier et payer" : "Verify and Pay");
       }
 
       async function verifyWithBackend(payload) {
         const isFr = sessionData?.student?.language === "fr";
-        btnPay.disabled = true;
-        btnPay.textContent = isFr ? "Traitement..." : "Processing...";
+        setPayButtonsDisabled(true, isFr ? "Vérification..." : "Verifying Payment...");
         errorBox.style.display = "none";
 
         const res = await fetch("/api/payments/verify/" + encodeURIComponent(sessionData.gateway.provider), {
@@ -654,13 +884,16 @@
           throw new Error(data.error || "Payment verification failed");
         }
 
-        detailsDrawer.classList.remove("open");
-        checkoutView.style.display = "none";
-        checkoutFooter.style.display = "none";
+        if (timerHandle) clearInterval(timerHandle);
+        checkoutGrid.style.display = "none";
         successView.style.display = "block";
 
         if (data.classroomUrl) {
           document.getElementById("btn-open-class").href = data.classroomUrl;
+          // Auto-start the class right away after payment completes
+          setTimeout(() => {
+            window.location.href = data.classroomUrl;
+          }, 1200);
         } else {
           document.getElementById("btn-open-class").style.display = "none";
         }
@@ -683,7 +916,7 @@
             email: sessionData.student.email || undefined,
             contact: sessionData.student.phoneDisplay || undefined
           },
-          theme: { color: "#1a66e3" },
+          theme: { color: "#1968f0" },
           handler: async function (response) {
             try {
               await verifyWithBackend({
@@ -692,8 +925,7 @@
                 razorpay_signature: response.razorpay_signature
               });
             } catch (err) {
-              btnPay.disabled = false;
-              btnPay.textContent = sessionData?.student?.language === "fr" ? "Payer" : "Pay Now";
+              setPayButtonsDisabled(false, sessionData?.student?.language === "fr" ? "Vérifier et payer" : "Verify and Pay");
               showError(err.message);
             }
           }
@@ -715,53 +947,54 @@
           applyLanguage(data.student.language);
 
           document.getElementById("val-amount").textContent = data.gateway.amountFormatted;
-          document.getElementById("det-student").textContent = data.student.name;
-          document.getElementById("det-course").textContent = data.student.course;
-          document.getElementById("det-phone").textContent = data.student.phoneDisplay;
+          document.getElementById("val-course").textContent = data.student.course;
+          document.getElementById("val-using-as").textContent =
+            (data.student.language === "fr" ? "Compte : " : "Using as ") + data.student.phoneDisplay;
+
+          const majorAmount = (Number(data.gateway.amountMinor || 49900) / 100).toFixed(2).replace(/\.00$/, "");
+          document.getElementById("upi-deep-link").href =
+            `upi://pay?pa=9500406150@hdfc&pn=Kairos&am=${majorAmount}&cu=${encodeURIComponent(data.gateway.currency || "INR")}`;
 
           const remainingSec = data.gateway.expiresAt
             ? Math.max(0, Math.floor((data.gateway.expiresAt - Date.now()) / 1000))
             : 300;
           startCountdown(remainingSec);
+          if (remainingSec <= 0) return;
 
-          if (remainingSec <= 0) {
-            return;
-          }
-          btnPay.disabled = false;
-
-          // If live/test Razorpay API keys are configured on Render, auto-open official Razorpay Checkout modal immediately
           if (data.gateway.mode === "live_gateway" && typeof window.Razorpay === "function") {
             launchLiveRazorpayModal();
           }
         } catch (err) {
-          btnPay.disabled = true;
+          setPayButtonsDisabled(true, "Unavailable");
           showError(err.message);
         }
       }
 
-      btnPay.addEventListener("click", async function () {
-        if (!sessionData) return;
-        errorBox.style.display = "none";
+      payButtons.forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!sessionData) return;
+          errorBox.style.display = "none";
 
-        if (sessionData.gateway.mode === "live_gateway") {
-          launchLiveRazorpayModal();
-          return;
-        }
+          if (sessionData.gateway.mode === "live_gateway") {
+            launchLiveRazorpayModal();
+            return;
+          }
 
-        const activeMethod = document.querySelector(".method-item.active")?.dataset?.method || "upi";
-        try {
-          await verifyWithBackend({
-            sandbox: true,
-            paymentMethod: activeMethod,
-            razorpay_order_id: sessionData.gateway.orderId
-          });
-        } catch (err) {
-          btnPay.disabled = false;
-          btnPay.textContent = sessionData?.student?.language === "fr" ? "Payer" : "Pay Now";
-          showError(err.message);
-        }
+          try {
+            await verifyWithBackend({
+              sandbox: true,
+              paymentMethod: activeMethod,
+              upiId: document.getElementById("input-upi")?.value?.trim() || "qr_9500406150@hdfc",
+              razorpay_order_id: sessionData.gateway.orderId
+            });
+          } catch (err) {
+            setPayButtonsDisabled(false, sessionData?.student?.language === "fr" ? "Vérifier et payer" : "Verify and Pay");
+            showError(err.message);
+          }
+        });
       });
 
+      updateCountdownDisplay();
       initCheckout();
     })();
   </script>
