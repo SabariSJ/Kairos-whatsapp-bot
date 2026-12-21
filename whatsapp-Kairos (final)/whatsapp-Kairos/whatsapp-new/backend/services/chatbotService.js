@@ -6,6 +6,7 @@ const whatsappService = require("./whatsappService");
 const conversationState = require("../utils/conversationState");
 const backendStudentService = require("./backendStudentService");
 const quizService = require("./quizService");
+const paymentGatewayService = require("./paymentGatewayService");
 
 /**
  * Format seconds into MM:SS format
@@ -683,25 +684,48 @@ async function processStudentAccess(student, from, clean, buttonId, serverBase, 
 }
 
 /**
- * Build the Scenario B Unpaid Student Message (Single locked notification, no next steps)
+ * Build the Scenario B Unpaid Student Message with direct Payment Gateway Checkout Link
  */
 function buildUnpaidStudentMenu(student, from, serverBase, lang = "en") {
   const isFr = lang === "fr";
+  const studentName = formatStudentName(student.name);
   const courseName = getCourseName(student.course, lang);
+  const pricing = paymentGatewayService.getDefaultCoursePricing(lang);
+  const amountText = paymentGatewayService.formatMoneyDisplay(pricing.amountMinor, pricing.currency);
+  const paymentUrl = paymentGatewayService.buildStudentPaymentUrl(
+    { ...student, course: courseName, language: isFr ? "fr" : "en" },
+    serverBase
+  );
 
   if (isFr) {
     return [
       {
-        type: "text",
-        text: `🔒 *Accès au cours verrouillé*\n\nBonjour *${student.name}* ! Vous êtes inscrit(e) à *${courseName}*.\n\n⚠️ *Veuillez effectuer le paiement pour continuer vos cours.*\n\nDès que votre paiement sera validé par notre équipe de paiement, vos cours vidéo seront instantanément accessibles.`
+        type: "cta_url",
+        header: "🔒 Accès au cours verrouillé",
+        body:
+          `Bonjour ${studentName} ! Vous êtes inscrit(e) à *${courseName}*.\n\n` +
+          `⚠️ *Veuillez effectuer votre paiement pour débloquer vos cours.*\n\n` +
+          `💰 *Montant :* ${amountText}\n` +
+          `Appuyez sur le bouton ci-dessous pour payer via Razorpay. Votre Unité 1 sera débloquée automatiquement juste après le paiement !`,
+        buttonText: "💳 Payer maintenant",
+        url: paymentUrl,
+        footer: "Paiement Sécurisé • Kairos"
       }
     ];
   }
 
   return [
     {
-      type: "text",
-      text: `🔒 *Classroom Access Locked*\n\nHello *${student.name}*! You are registered for *${courseName}*.\n\n⚠️ *Please do payment to continue courses.*\n\nOnce your payment is verified by our payment staff, your video lessons will be instantly accessible.`
+      type: "cta_url",
+      header: "🔒 Classroom Access Locked",
+      body:
+        `Hello ${studentName}! You are registered for *${courseName}*.\n\n` +
+        `⚠️ *Please complete your payment to continue courses.*\n\n` +
+        `💰 *Course Fee:* ${amountText}\n` +
+        `Tap the button below to pay securely via Razorpay. Your Unit 1 classroom will unlock automatically right after payment!`,
+      buttonText: "💳 Pay Now",
+      url: paymentUrl,
+      footer: "Secure Payment • Kairos"
     }
   ];
 }

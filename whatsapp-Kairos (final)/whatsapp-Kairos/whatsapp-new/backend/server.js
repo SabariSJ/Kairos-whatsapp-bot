@@ -15,6 +15,7 @@ const backendStudentService = require("./services/backendStudentService");
 const registrationService = require("./services/registrationService");
 const reportService = require("./services/reportService");
 const paymentService = require("./services/paymentService");
+const paymentGatewayService = require("./services/paymentGatewayService");
 
 const app = express();
 // PORT: 5001 (local staging) / 10000 (Render default)
@@ -31,8 +32,12 @@ app.use((req, res, next) => {
   next();
 });
 
-// Body parsing middleware
-app.use(express.json());
+// Body parsing middleware (preserve rawBody for payment gateway HMAC webhook verification)
+app.use(express.json({
+  verify: (req, res, buf) => {
+    req.rawBody = buf.toString("utf8");
+  }
+}));
 app.use(express.urlencoded({ extended: true }));
 
 // Serve public static assets (posters, styles, etc.)
@@ -407,6 +412,82 @@ const handleUpdatePaymentStatus = async (req, res) => {
 };
 app.patch("/api/staff/payments/:paymentId/status", handleUpdatePaymentStatus);
 app.patch("/api/payments/:paymentId/status", handleUpdatePaymentStatus);
+
+// =========================================================================
+// PAYMENT GATEWAY WRAPPER & RAZORPAY CHECKOUT ROUTES
+// =========================================================================
+
+// Hosted Payment Checkout Page (opened from WhatsApp "Pay Now" CTA URL button)
+app.get("/pay/:token", (req, res) => {
+  res.sendFile(path.join(publicDir, "checkout.html"));
+});
+
+// Initialize Gateway Checkout Session (Creates Razorpay Order or Sandbox session)
+app.get("/api/payments/session/:token", async (req, res) => {
+  try {
+    const tokenPayload = paymentGatewayService.verifyCheckoutToken(req.params.token);
+    if (!tokenPayload) {
+      return res.status(401).json({
+        success: false,
+        error: "This payment link has expired or is invalid. Please send Hi on WhatsApp to get a fresh link."
+      });
+    }
+
+    const gatewaySession = await paymentGatewayService.createCheckoutSession(tokenPayload);
+    const cc = String(tokenPayload.countryCode || "").replace(/\D/g, "");
+    const localNum = String(tokenPayload.phone || "").replace(/\D/g, "");
+    const phoneDisplay = cc ? `+${cc} ${localNum}` : `+${localNum}`;
+
+    return res.status(200).json({
+      success: true,
+      student: {
+        registrationId: tokenPayload.registrationId,
+        name: tokenPayload.name,
+        email: tokenPayload.email || "",
+        phoneDisplay,
+        course: tokenPayload.course,
+        language: tokenPayload.language
+      },
+      gateway: gatewaySession
+    });
+  } catch (err) {
+    console.error("[Payment Session Init Error]:", err.message);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Verify Razorpay Checkout Callback & Unlock Course Immediately
+app.post("/api/payments/verify/:provider", async (req, res) => {
+  try {
+    const serverBase = process.env.RENDER_EXTERNAL_URL || process.env.SERVER_BASE_URL || `${req.protocol}://${req.get("host")}`;
+    const result = await paymentGatewayService.verifyCheckoutCallback(req.params.provider, req.body || {}, serverBase);
+    return res.status(200).json({
+      success: true,
+      ...result
+    });
+  } catch (err) {
+    console.error("[Payment Verify Error]:", err.message);
+    return res.status(err.statusCode || 500).json({ success: false, error: err.message });
+  }
+});
+
+// Gateway Webhook Receiver (e.g. Razorpay POST /api/payments/webhook/razorpay)
+app.post("/api/payments/webhook/:provider", async (req, res) => {
+  try {
+    const serverBase = process.env.RENDER_EXTERNAL_URL || process.env.SERVER_BASE_URL || `${req.protocol}://${req.get("host")}`;
+    const result = await paymentGatewayService.processGatewayWebhook(
+      req.params.provider,
+      req.rawBody || JSON.stringify(req.body || {}),
+      req.body || {},
+      req.headers,
+      serverBase
+    );
+    return res.status(200).json({ success: true, ...result });
+  } catch (err) {
+    console.error("[Payment Gateway Webhook Error]:", err.message);
+    return res.status(err.statusCode || 500).json({ success: false, error: err.message });
+  }
+});
 
 // 7. Student CRM & External Registration Webhook Endpoints
 // Instant Lead Ingestion from Web Form: POST /api/webhook/student-registered

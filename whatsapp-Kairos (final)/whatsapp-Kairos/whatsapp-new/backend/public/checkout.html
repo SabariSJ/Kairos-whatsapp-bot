@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kairos Academy • Secure Course Payment</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #0b1120 0%, #111827 55%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(14px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: #fff;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand p { font-size: 12px; color: #94a3b8; }
+    .summary {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .row:last-child { border-bottom: none; padding-top: 12px; }
+    .label { color: #94a3b8; }
+    .val { font-weight: 600; text-align: right; color: #f1f5f9; }
+    .amount-val { font-size: 20px; font-weight: 800; color: #38bdf8; }
+    .sandbox-note {
+      display: none;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.35);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+      margin-top: 14px;
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+    }
+    .status-box {
+      display: none;
+      text-align: center;
+      padding: 10px 4px;
+    }
+    .status-box .icon { font-size: 46px; margin-bottom: 10px; }
+    .status-box h2 { font-size: 20px; margin-bottom: 8px; }
+    .status-box p { font-size: 14px; color: #cbd5e1; line-height: 1.55; }
+    .error-msg {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 13px;
+    }
+    .footer-note {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="brand-badge">K</div>
+      <div>
+        <h1 id="page-title">Kairos Academy Checkout</h1>
+        <p id="page-subtitle">Powered by Razorpay Payment Gateway</p>
+      </div>
+    </div>
+
+    <div id="checkout-view">
+      <div class="summary">
+        <div class="row">
+          <span class="label" id="lbl-student">Student</span>
+          <span class="val" id="val-student">Loading...</span>
+        </div>
+        <div class="row">
+          <span class="label" id="lbl-phone">WhatsApp</span>
+          <span class="val" id="val-phone">-</span>
+        </div>
+        <div class="row">
+          <span class="label" id="lbl-course">Course</span>
+          <span class="val" id="val-course">-</span>
+        </div>
+        <div class="row">
+          <span class="label" id="lbl-total">Total Fee</span>
+          <span class="val amount-val" id="val-amount">-</span>
+        </div>
+      </div>
+
+      <div id="sandbox-banner" class="sandbox-note"></div>
+
+      <button id="btn-pay" class="btn" disabled>Loading Payment...</button>
+      <div id="error-box" class="error-msg"></div>
+    </div>
+
+    <div id="success-view" class="status-box">
+      <div class="icon">✅</div>
+      <h2 id="succ-title">Payment Successful!</h2>
+      <p id="succ-desc">Your course is now unlocked and your Unit 1 access link has been sent to your WhatsApp.</p>
+      <a id="btn-open-class" href="#" class="btn btn-success">▶️ Open Unit 1 Classroom</a>
+    </div>
+
+    <div class="footer-note" id="footer-text">256-bit Encrypted • Instant WhatsApp Access</div>
+  </div>
+
+  <script>
+    (function () {
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+      const token = pathParts[pathParts.length - 1] || "";
+
+      const checkoutView = document.getElementById("checkout-view");
+      const successView = document.getElementById("success-view");
+      const btnPay = document.getElementById("btn-pay");
+      const errorBox = document.getElementById("error-box");
+      const sandboxBanner = document.getElementById("sandbox-banner");
+
+      let sessionData = null;
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.style.display = "block";
+      }
+
+      function applyLanguage(lang) {
+        const isFr = lang === "fr";
+        document.getElementById("page-title").textContent = isFr ? "Paiement Kairos Academy" : "Kairos Academy Checkout";
+        document.getElementById("page-subtitle").textContent = isFr ? "Passerelle sécurisée Razorpay" : "Powered by Razorpay Payment Gateway";
+        document.getElementById("lbl-student").textContent = isFr ? "Étudiant" : "Student";
+        document.getElementById("lbl-course").textContent = isFr ? "Formation" : "Course";
+        document.getElementById("lbl-total").textContent = isFr ? "Montant" : "Total Fee";
+        document.getElementById("succ-title").textContent = isFr ? "Paiement Réussi !" : "Payment Successful!";
+        document.getElementById("succ-desc").textContent = isFr
+          ? "Votre cours est débloqué et votre lien d'accès à l'Unité 1 vient d'être envoyé sur WhatsApp."
+          : "Your course is now unlocked and your Unit 1 access link has been sent to your WhatsApp.";
+        document.getElementById("btn-open-class").textContent = isFr ? "▶️ Ouvrir l'Unité 1" : "▶️ Open Unit 1 Classroom";
+        document.getElementById("footer-text").textContent = isFr ? "Paiement Chiffré • Accès WhatsApp Instantané" : "256-bit Encrypted • Instant WhatsApp Access";
+      }
+
+      async function verifyWithBackend(payload) {
+        btnPay.disabled = true;
+        btnPay.textContent = sessionData?.student?.language === "fr" ? "Vérification en cours..." : "Verifying Payment...";
+        errorBox.style.display = "none";
+
+        const res = await fetch("/api/payments/verify/" + encodeURIComponent(sessionData.gateway.provider), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token, ...payload })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || "Verification failed");
+        }
+
+        checkoutView.style.display = "none";
+        successView.style.display = "block";
+        if (data.classroomUrl) {
+          document.getElementById("btn-open-class").href = data.classroomUrl;
+        } else {
+          document.getElementById("btn-open-class").style.display = "none";
+        }
+      }
+
+      async function initCheckout() {
+        try {
+          const res = await fetch("/api/payments/session/" + encodeURIComponent(token));
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || "Invalid or expired payment link.");
+          }
+          sessionData = data;
+          const isFr = data.student.language === "fr";
+          applyLanguage(data.student.language);
+
+          document.getElementById("val-student").textContent = data.student.name;
+          document.getElementById("val-phone").textContent = data.student.phoneDisplay;
+          document.getElementById("val-course").textContent = data.student.course;
+          document.getElementById("val-amount").textContent = data.gateway.amountFormatted;
+
+          if (data.gateway.mode === "sandbox") {
+            sandboxBanner.style.display = "block";
+            sandboxBanner.textContent = isFr
+              ? "Mode Test Sandbox Razorpay : ajoutez RAZORPAY_KEY_ID et RAZORPAY_KEY_SECRET sur Render pour activer le paiement réel."
+              : "Razorpay Sandbox Test Mode: Add RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in Render Environment Variables to launch live Razorpay Checkout.";
+            btnPay.textContent = isFr ? "💳 Simuler le paiement (Test Razorpay)" : "💳 Complete Test Payment (Razorpay Sandbox)";
+          } else {
+            btnPay.textContent = (isFr ? "💳 Payer " : "💳 Pay ") + data.gateway.amountFormatted + (isFr ? " via Razorpay" : " with Razorpay");
+          }
+          btnPay.disabled = false;
+        } catch (err) {
+          btnPay.disabled = true;
+          btnPay.textContent = "Unavailable";
+          showError(err.message);
+        }
+      }
+
+      btnPay.addEventListener("click", async function () {
+        if (!sessionData) return;
+        errorBox.style.display = "none";
+
+        if (sessionData.gateway.mode === "sandbox") {
+          try {
+            await verifyWithBackend({
+              sandbox: true,
+              razorpay_order_id: sessionData.gateway.orderId
+            });
+          } catch (err) {
+            btnPay.disabled = false;
+            showError(err.message);
+          }
+          return;
+        }
+
+        if (typeof window.Razorpay !== "function") {
+          showError("Razorpay Checkout failed to load. Please refresh and try again.");
+          return;
+        }
+
+        const rzp = new window.Razorpay({
+          key: sessionData.gateway.keyId,
+          amount: sessionData.gateway.amountMinor,
+          currency: sessionData.gateway.currency,
+          name: "Kairos Academy",
+          description: sessionData.student.course,
+          order_id: sessionData.gateway.orderId,
+          prefill: {
+            name: sessionData.student.name,
+            email: sessionData.student.email || undefined,
+            contact: sessionData.student.phoneDisplay || undefined
+          },
+          theme: { color: "#0ea5e9" },
+          handler: async function (response) {
+            try {
+              await verifyWithBackend({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              });
+            } catch (err) {
+              btnPay.disabled = false;
+              showError(err.message);
+            }
+          }
+        });
+
+        rzp.on("payment.failed", function (resp) {
+          showError((resp && resp.error && resp.error.description) || "Payment failed or cancelled.");
+        });
+
+        rzp.open();
+      });
+
+      initCheckout();
+    })();
+  </script>
+</body>
+</html>
