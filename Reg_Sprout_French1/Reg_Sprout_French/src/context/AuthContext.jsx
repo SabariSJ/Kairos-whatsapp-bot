@@ -17,107 +17,107 @@ function resolveStaffRole(email) {
   return 'payment_staff';
 }
 
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Lookup timeout')), ms))
+  ]);
+}
+
+function readCachedStaff() {
+  try {
+    const saved = localStorage.getItem('sprout_local_staff');
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }) {
-  const [currentUser, setCurrentUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sprout_local_staff');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [staffRole, setStaffRole] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sprout_local_staff');
-      return saved ? JSON.parse(saved).role : null;
-    } catch {
-      return null;
-    }
-  });
-  const [loading, setLoading] = useState(true);
+  const initialCached = readCachedStaff();
+  const [currentUser, setCurrentUser] = useState(initialCached);
+  const [staffRole, setStaffRole] = useState(initialCached?.role || null);
+  const [loading, setLoading] = useState(() => !initialCached);
 
   useEffect(() => {
-    // Enforce session persistence globally
-    setPersistence(auth, browserSessionPersistence).catch(console.error);
+    setPersistence(auth, browserSessionPersistence).catch(() => {});
+
+    const safetyTimer = setTimeout(() => setLoading(false), 1200);
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      clearTimeout(safetyTimer);
+
       if (user) {
-        let role = null;
-        let staffData = null;
+        const immediateRole = resolveStaffRole(user.email);
+        const immediateUser = {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName || (immediateRole === 'payment_staff' ? 'Équipe Paiement' : 'Équipe Rapport'),
+          role: immediateRole,
+          active: true
+        };
+        setStaffRole(immediateRole);
+        setCurrentUser(immediateUser);
+        localStorage.setItem('sprout_local_staff', JSON.stringify(immediateUser));
+        setLoading(false);
 
         try {
-          // Attempt fetch staff role from Firestore
-          const staffDocRef = doc(db, 'staffUsers', user.uid);
-          const staffSnap = await getDoc(staffDocRef);
-          
+          const staffSnap = await withTimeout(getDoc(doc(db, 'staffUsers', user.uid)), 1500);
           if (staffSnap.exists() && staffSnap.data().active === true) {
-            role = staffSnap.data().role;
-            staffData = staffSnap.data();
+            const fsData = staffSnap.data();
+            const fsRole = fsData.role || immediateRole;
+            const enriched = { ...immediateUser, ...fsData, role: fsRole };
+            setStaffRole(fsRole);
+            setCurrentUser(enriched);
+            localStorage.setItem('sprout_local_staff', JSON.stringify({
+              uid: user.uid,
+              email: user.email,
+              displayName: fsData.displayName || immediateUser.displayName,
+              role: fsRole
+            }));
           }
-        } catch (error) {
-          console.warn("Firestore staff profile unavailable, using role resolution:", error.message);
+        } catch {
+          // Immediate role already active
         }
+        return;
+      }
 
-        // Fallback for authorized staff accounts
-        if (!role) {
-          role = resolveStaffRole(user.email);
-          staffData = {
-            role,
-            displayName: user.displayName || (role === 'payment_staff' ? 'Équipe Paiement' : 'Équipe Rapport'),
-            email: user.email,
-            active: true
-          };
-        }
-
-        if (role) {
-          setStaffRole(role);
-          const enrichedUser = { ...user, ...staffData, role };
-          setCurrentUser(enrichedUser);
-          localStorage.setItem('sprout_local_staff', JSON.stringify({
-            uid: user.uid,
-            email: user.email,
-            displayName: staffData.displayName,
-            role
-          }));
-        } else {
-          setStaffRole(null);
-          setCurrentUser(null);
-          localStorage.removeItem('sprout_local_staff');
-          await signOut(auth).catch(() => {});
-        }
+      const cached = readCachedStaff();
+      if (cached) {
+        setCurrentUser(cached);
+        setStaffRole(cached.role);
       } else {
-        const saved = localStorage.getItem('sprout_local_staff');
-        if (saved) {
-          try {
-            const parsed = JSON.parse(saved);
-            setCurrentUser(parsed);
-            setStaffRole(parsed.role);
-          } catch {
-            setCurrentUser(null);
-            setStaffRole(null);
-          }
-        } else {
-          setCurrentUser(null);
-          setStaffRole(null);
-        }
+        setCurrentUser(null);
+        setStaffRole(null);
       }
       setLoading(false);
     });
 
-    return unsubscribe;
+    return () => {
+      clearTimeout(safetyTimer);
+      unsubscribe();
+    };
   }, []);
+
+  const setStaffSession = (staffObj) => {
+    localStorage.setItem('sprout_local_staff', JSON.stringify(staffObj));
+    setCurrentUser(staffObj);
+    setStaffRole(staffObj.role);
+    setLoading(false);
+  };
 
   const logout = async () => {
     localStorage.removeItem('sprout_local_staff');
-    await signOut(auth).catch(() => {});
     setCurrentUser(null);
     setStaffRole(null);
+    await signOut(auth).catch(() => {});
   };
 
   const value = {
     currentUser,
     staffRole,
     loading,
+    setStaffSession,
     logout
   };
 

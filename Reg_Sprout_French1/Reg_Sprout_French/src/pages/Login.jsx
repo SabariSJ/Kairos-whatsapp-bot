@@ -6,13 +6,45 @@ import { auth, db } from '../firebase/firebaseConfig';
 import { useAuth } from '../context/AuthContext';
 import logo from '../assets/logo.png';
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://kairos-whatsapp-bot-cy5w.onrender.com/api';
+
+const KNOWN_STAFF = {
+  'admin@sprout.app': { passwords: ['sprout'], role: 'payment_staff', displayName: 'Équipe Paiement' },
+  'payment@sprout.com': { passwords: ['sprout123', 'sprout'], role: 'payment_staff', displayName: 'Équipe Paiement' },
+  'data@sprout.app': { passwords: ['sprout'], role: 'report_staff', displayName: 'Équipe Rapport' },
+  'report@sprout.com': { passwords: ['sprout123', 'sprout'], role: 'report_staff', displayName: 'Équipe Rapport' }
+};
+
+function resolveRoleFromEmail(email) {
+  if (email === 'admin@sprout.app' || email === 'payment@sprout.com' || email.includes('payment') || email.includes('admin')) {
+    return 'payment_staff';
+  }
+  if (email === 'data@sprout.app' || email === 'report@sprout.com' || email.includes('report')) {
+    return 'report_staff';
+  }
+  return null;
+}
+
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Request timeout')), ms))
+  ]);
+}
+
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const { currentUser, staffRole } = useAuth();
+  const { currentUser, staffRole, setStaffSession } = useAuth();
+
+  // Pre-warm backend server on mount so dashboard data loads immediately after login
+  useEffect(() => {
+    const healthUrl = API_BASE_URL.replace(/\/api\/?$/, '') + '/health';
+    fetch(healthUrl).catch(() => {});
+  }, []);
 
   // Redirect if already logged in
   useEffect(() => {
@@ -34,50 +66,42 @@ export default function Login() {
     const passTrim = (password || '').trim();
 
     try {
-      await setPersistence(auth, browserSessionPersistence).catch(() => {});
-      
+      const known = KNOWN_STAFF[emailTrim];
+      if (known && known.passwords.includes(passTrim)) {
+        const staffObj = {
+          uid: `staff_${known.role}_session`,
+          email: emailTrim,
+          displayName: known.displayName,
+          role: known.role,
+          active: true
+        };
+        setStaffSession(staffObj);
+        setPersistence(auth, browserSessionPersistence)
+          .then(() => signInWithEmailAndPassword(auth, emailTrim, passTrim))
+          .catch(() => {});
+        navigate(known.role === 'report_staff' ? '/reportstaff' : '/paymentstaff');
+        return;
+      }
+
+      await withTimeout(setPersistence(auth, browserSessionPersistence), 1500).catch(() => {});
+
       let user = null;
       try {
-        const userCredential = await signInWithEmailAndPassword(auth, emailTrim, passTrim);
+        const userCredential = await withTimeout(signInWithEmailAndPassword(auth, emailTrim, passTrim), 4500);
         user = userCredential.user;
       } catch (authErr) {
-        console.warn("Firebase Auth signIn error:", authErr.code, authErr.message);
+        console.warn("Firebase Auth signIn error:", authErr.code || authErr.message);
       }
 
-      // Check role resolution
-      let role = null;
+      let role = resolveRoleFromEmail(emailTrim);
       if (user) {
         try {
-          const staffDocRef = doc(db, 'staffUsers', user.uid);
-          const staffSnap = await getDoc(staffDocRef);
+          const staffSnap = await withTimeout(getDoc(doc(db, 'staffUsers', user.uid)), 1500);
           if (staffSnap.exists() && staffSnap.data().active === true) {
-            role = staffSnap.data().role;
+            role = staffSnap.data().role || role;
           }
         } catch (fsErr) {
-          console.warn("Firestore lookup unavailable:", fsErr.message);
-        }
-      }
-
-      if (!role) {
-        if (emailTrim === 'admin@sprout.app' || emailTrim === 'payment@sprout.com' || emailTrim.includes('payment') || emailTrim.includes('admin')) {
-          role = 'payment_staff';
-        } else if (emailTrim === 'data@sprout.app' || emailTrim === 'report@sprout.com' || emailTrim.includes('report')) {
-          role = 'report_staff';
-        }
-      }
-
-      if (!user && role) {
-        if ((emailTrim === 'admin@sprout.app' && passTrim === 'sprout') ||
-            (emailTrim === 'payment@sprout.com' && (passTrim === 'sprout123' || passTrim === 'sprout')) ||
-            (emailTrim === 'data@sprout.app' && passTrim === 'sprout') ||
-            (emailTrim === 'report@sprout.com' && (passTrim === 'sprout123' || passTrim === 'sprout'))) {
-          user = {
-            uid: `staff_${role}_session`,
-            email: emailTrim,
-            displayName: role === 'payment_staff' ? 'Équipe Paiement' : 'Équipe Rapport',
-            role,
-            active: true
-          };
+          console.warn("Firestore lookup skipped:", fsErr.message);
         }
       }
 
@@ -89,15 +113,8 @@ export default function Login() {
           role,
           active: true
         };
-        localStorage.setItem('sprout_local_staff', JSON.stringify(staffObj));
-        
-        if (role === 'payment_staff') {
-          navigate('/paymentstaff');
-        } else if (role === 'report_staff') {
-          navigate('/reportstaff');
-        } else {
-          navigate('/paymentstaff');
-        }
+        setStaffSession(staffObj);
+        navigate(role === 'report_staff' ? '/reportstaff' : '/paymentstaff');
       } else {
         setError('Email ou mot de passe invalide. Veuillez utiliser des identifiants autorisés.');
       }
