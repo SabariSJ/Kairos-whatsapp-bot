@@ -534,6 +534,74 @@ async function processGatewayWebhook(providerName, rawBody, payload, headers = {
   });
 }
 
+/**
+ * Poll real-time payment status for /pay/:token:
+ * Checks RDS wa_payments (e.g. webhook or staff confirmation) and live Razorpay Order payments.
+ */
+async function checkPaymentStatus({ token, orderId = null, serverBase = null }) {
+  const tokenPayload = verifyCheckoutToken(token);
+  if (!tokenPayload) {
+    return { valid: false, paid: false, expired: true };
+  }
+
+  const fullPhone = buildFullPhone(tokenPayload.countryCode, tokenPayload.phone);
+  const resolvedRegId = await resolveRegistrationId({
+    registrationId: tokenPayload.registrationId,
+    phone: fullPhone || tokenPayload.phone
+  });
+
+  if (resolvedRegId) {
+    try {
+      const payRes = await db.query(
+        `SELECT payment_id, status FROM public.wa_payments WHERE registration_id = $1 ORDER BY payment_id DESC LIMIT 1`,
+        [resolvedRegId]
+      );
+      if (payRes.rowCount > 0 && payRes.rows[0].status === "Paid") {
+        const txRes = await db.query(
+          `SELECT provider_payment_id FROM public.wa_payment_transactions WHERE registration_id = $1 AND status = 'paid' ORDER BY transaction_id DESC LIMIT 1`,
+          [resolvedRegId]
+        ).catch(() => ({ rowCount: 0, rows: [] }));
+
+        return {
+          valid: true,
+          paid: true,
+          providerPaymentId: txRes.rowCount > 0 ? txRes.rows[0].provider_payment_id : `pay_rds_${payRes.rows[0].payment_id}`
+        };
+      }
+    } catch (_) {}
+  }
+
+  const provider = getActiveProviderName();
+  const adapter = getAdapter(provider);
+  if (adapter.isConfigured() && orderId && typeof adapter.fetchCapturedOrderPayment === "function") {
+    const captured = await adapter.fetchCapturedOrderPayment(orderId);
+    if (captured) {
+      const finalized = await finalizeSuccessfulPayment({
+        provider,
+        registrationId: resolvedRegId,
+        phone: tokenPayload.phone,
+        countryCode: tokenPayload.countryCode,
+        studentName: tokenPayload.name,
+        courseName: tokenPayload.course,
+        language: tokenPayload.language,
+        providerOrderId: orderId,
+        providerPaymentId: captured.id,
+        amountMinor: captured.amount || tokenPayload.amountMinor,
+        currency: captured.currency || tokenPayload.currency,
+        rawPayload: captured,
+        serverBase
+      });
+      return {
+        valid: true,
+        paid: true,
+        providerPaymentId: finalized.providerPaymentId || captured.id
+      };
+    }
+  }
+
+  return { valid: true, paid: false };
+}
+
 module.exports = {
   getActiveProviderName,
   getAdapter,
@@ -545,5 +613,6 @@ module.exports = {
   createCheckoutSession,
   verifyCheckoutCallback,
   processGatewayWebhook,
-  finalizeSuccessfulPayment
+  finalizeSuccessfulPayment,
+  checkPaymentStatus
 };

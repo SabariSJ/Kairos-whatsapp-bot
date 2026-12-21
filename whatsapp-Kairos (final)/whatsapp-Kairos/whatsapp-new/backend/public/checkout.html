@@ -787,6 +787,7 @@
       let activeMethod = "recommended";
       let secondsLeft = 5 * 60;
       let timerHandle = null;
+      let statusPollHandle = null;
 
       function showError(msg) {
         errorBox.textContent = msg;
@@ -817,6 +818,10 @@
         if (timerHandle) {
           clearInterval(timerHandle);
           timerHandle = null;
+        }
+        if (statusPollHandle) {
+          clearInterval(statusPollHandle);
+          statusPollHandle = null;
         }
         const isFr = sessionData?.student?.language === "fr";
         setPayButtonsDisabled(true, isFr ? "Session Expirée" : "Session Expired");
@@ -933,10 +938,40 @@
         }
 
         if (timerHandle) clearInterval(timerHandle);
+        if (statusPollHandle) clearInterval(statusPollHandle);
+        showPaymentDoneReceipt(data.providerPaymentId || payload.razorpay_payment_id || "Confirmed");
+      }
+
+      function showPaymentDoneReceipt(paymentId) {
+        if (timerHandle) {
+          clearInterval(timerHandle);
+          timerHandle = null;
+        }
+        if (statusPollHandle) {
+          clearInterval(statusPollHandle);
+          statusPollHandle = null;
+        }
         checkoutGrid.style.display = "none";
         successView.style.display = "block";
         document.getElementById("rcp-val-amount").textContent = sessionData?.gateway?.amountFormatted || "₹1";
-        document.getElementById("rcp-val-tx").textContent = data.providerPaymentId || payload.razorpay_payment_id || "Confirmed";
+        document.getElementById("rcp-val-tx").textContent = paymentId || "Confirmed";
+      }
+
+      function startPaymentStatusPolling() {
+        if (statusPollHandle) clearInterval(statusPollHandle);
+        statusPollHandle = setInterval(async () => {
+          if (!sessionData) return;
+          try {
+            const orderParam = sessionData?.gateway?.orderId ? `?orderId=${encodeURIComponent(sessionData.gateway.orderId)}` : "";
+            const res = await fetch(`/api/payments/status/${encodeURIComponent(token)}${orderParam}`);
+            const data = await res.json();
+            if (data && data.paid) {
+              showPaymentDoneReceipt(data.providerPaymentId || "Confirmed");
+            } else if (data && data.expired) {
+              handleExpiredSession();
+            }
+          } catch (_) {}
+        }, 3000);
       }
 
       function launchLiveRazorpayModal() {
@@ -1000,6 +1035,8 @@
             : 300;
           startCountdown(remainingSec);
           if (remainingSec <= 0) return;
+
+          startPaymentStatusPolling();
 
           if (data.gateway.mode === "live_gateway" && typeof window.Razorpay === "function") {
             launchLiveRazorpayModal();

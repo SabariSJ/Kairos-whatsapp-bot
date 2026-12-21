@@ -456,6 +456,21 @@ app.get("/api/payments/session/:token", async (req, res) => {
   }
 });
 
+// Poll Payment Status (Auto-updates Checkout UI when Razorpay webhook/API or staff marks Paid)
+app.get("/api/payments/status/:token", async (req, res) => {
+  try {
+    const serverBase = process.env.RENDER_EXTERNAL_URL || process.env.SERVER_BASE_URL || `${req.protocol}://${req.get("host")}`;
+    const result = await paymentGatewayService.checkPaymentStatus({
+      token: req.params.token,
+      orderId: req.query.orderId || null,
+      serverBase
+    });
+    return res.status(200).json({ success: true, ...result });
+  } catch (err) {
+    return res.status(500).json({ success: false, paid: false, error: err.message });
+  }
+});
+
 // Verify Razorpay Checkout Callback & Unlock Course Immediately
 app.post("/api/payments/verify/:provider", async (req, res) => {
   try {

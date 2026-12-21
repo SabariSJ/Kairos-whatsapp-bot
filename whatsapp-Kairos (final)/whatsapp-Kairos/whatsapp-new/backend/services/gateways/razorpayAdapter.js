@@ -224,6 +224,25 @@ class RazorpayAdapter {
       raw: payload
     };
   }
+
+  /**
+   * Fetch captured/paid payment for a Razorpay Order (GET /v1/orders/:orderId/payments)
+   */
+  async fetchCapturedOrderPayment(orderId) {
+    if (!this.isConfigured() || !orderId || String(orderId).startsWith("order_sandbox_")) {
+      return null;
+    }
+    try {
+      const response = await axios.get(`${RAZORPAY_API_BASE}/orders/${encodeURIComponent(orderId)}/payments`, {
+        headers: { Authorization: this.getAuthHeader() },
+        timeout: 10000
+      });
+      const items = response.data?.items || [];
+      return items.find(p => p && (p.status === "captured" || p.status === "authorized")) || null;
+    } catch {
+      return null;
+    }
+  }
 }
 
 module.exports = new RazorpayAdapter();
