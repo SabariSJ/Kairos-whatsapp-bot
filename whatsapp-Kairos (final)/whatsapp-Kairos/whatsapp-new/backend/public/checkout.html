@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kairos Academy • Razorpay Checkout</title>
+  <title>Kairos • Razorpay Checkout</title>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -356,7 +356,7 @@
       <div class="rzp-brand">
         <div class="rzp-logo">K</div>
         <div style="min-width:0;">
-          <div class="rzp-merchant-title" id="merchant-name">Kairos Academy</div>
+          <div class="rzp-merchant-title" id="merchant-name">Kairos</div>
           <div class="rzp-merchant-sub" id="merchant-sub">Razorpay Trusted Business</div>
         </div>
       </div>
@@ -675,7 +675,7 @@
           key: sessionData.gateway.keyId,
           amount: sessionData.gateway.amountMinor,
           currency: sessionData.gateway.currency,
-          name: "Kairos Academy",
+          name: "Kairos",
           description: sessionData.student.course,
           order_id: sessionData.gateway.orderId,
           prefill: {

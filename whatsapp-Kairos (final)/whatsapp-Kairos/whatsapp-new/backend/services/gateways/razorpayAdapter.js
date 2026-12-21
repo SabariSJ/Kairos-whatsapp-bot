@@ -90,7 +90,7 @@ class RazorpayAdapter {
       amount: Number(amountMinor),
       currency: String(currency || "INR").toUpperCase(),
       accept_partial: false,
-      description: String(description || "Kairos Academy Course Enrollment").slice(0, 200),
+      description: String(description || "Kairos Course Enrollment").slice(0, 200),
       reference_id: String(referenceId || `kairos_ref_${Date.now()}`).slice(0, 40),
       customer: {
         name: customer.name || "Student",
