@@ -49,7 +49,7 @@ function formatMoneyDisplay(amountMinor, currency = "INR") {
 /**
  * Create a tamper-proof HMAC-SHA256 signed checkout token for an unpaid student.
  */
-function signCheckoutToken(student, expiresInMs = 24 * 60 * 60 * 1000) {
+function signCheckoutToken(student, expiresInMs = 5 * 60 * 1000) {
   const { amountMinor, currency } = getDefaultCoursePricing(student.languageCode || student.language);
   const payload = {
     registrationId: student.registrationId || null,
@@ -246,7 +246,8 @@ async function createCheckoutSession(tokenPayload) {
       orderId: order.orderId,
       amountMinor: order.amountMinor,
       currency: order.currency,
-      amountFormatted: formatMoneyDisplay(order.amountMinor, order.currency)
+      amountFormatted: formatMoneyDisplay(order.amountMinor, order.currency),
+      expiresAt: tokenPayload.exp || (Date.now() + 5 * 60 * 1000)
     };
   }
 
@@ -263,7 +264,8 @@ async function createCheckoutSession(tokenPayload) {
     orderId: `order_sandbox_${Date.now()}`,
     amountMinor: tokenPayload.amountMinor,
     currency: tokenPayload.currency,
-    amountFormatted: formatMoneyDisplay(tokenPayload.amountMinor, tokenPayload.currency)
+    amountFormatted: formatMoneyDisplay(tokenPayload.amountMinor, tokenPayload.currency),
+    expiresAt: tokenPayload.exp || (Date.now() + 5 * 60 * 1000)
   };
 }
 

@@ -415,7 +415,7 @@
             <span class="upi-pill">BHIM</span>
           </div>
           <div class="qr-timer">
-            <span id="lbl-qr-valid">QR Code is valid for</span> <strong id="qr-countdown">11:40</strong> <span id="lbl-qr-mins">minutes</span>
+            <span id="lbl-qr-valid">QR Code is valid for</span> <strong id="qr-countdown">05:00</strong> <span id="lbl-qr-mins">minutes</span>
           </div>
         </div>
       </div>
@@ -550,14 +550,47 @@
         errorBox.style.display = "block";
       }
 
-      // Countdown timer (11:40)
-      let secondsLeft = 11 * 60 + 40;
-      setInterval(() => {
-        if (secondsLeft > 0) secondsLeft--;
+      // 5-minute countdown timer synced with backend token expiration
+      let secondsLeft = 5 * 60;
+      let timerHandle = null;
+
+      function updateCountdownDisplay() {
         const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
         const secs = String(secondsLeft % 60).padStart(2, "0");
         document.getElementById("qr-countdown").textContent = mins + ":" + secs;
-      }, 1000);
+      }
+
+      function handleExpiredSession() {
+        if (timerHandle) {
+          clearInterval(timerHandle);
+          timerHandle = null;
+        }
+        const isFr = sessionData?.student?.language === "fr";
+        btnPay.disabled = true;
+        btnPay.textContent = isFr ? "Expiré" : "Expired";
+        showError(isFr
+          ? "Ce lien de paiement a expiré (limite de 5 minutes). Veuillez envoyer Bonjour sur WhatsApp pour obtenir un nouveau lien."
+          : "This payment session has expired (5 minutes limit). Please send Hi on WhatsApp for a fresh payment link.");
+      }
+
+      function startCountdown(initialSeconds) {
+        if (timerHandle) clearInterval(timerHandle);
+        secondsLeft = Math.max(0, Math.min(300, Math.floor(initialSeconds)));
+        updateCountdownDisplay();
+        if (secondsLeft <= 0) {
+          handleExpiredSession();
+          return;
+        }
+        timerHandle = setInterval(() => {
+          if (secondsLeft > 0) secondsLeft--;
+          updateCountdownDisplay();
+          if (secondsLeft <= 0) {
+            handleExpiredSession();
+          }
+        }, 1000);
+      }
+
+      updateCountdownDisplay();
 
       // Method selection & bank/wallet chips
       document.querySelectorAll(".method-item .method-btn").forEach((btn) => {
@@ -685,6 +718,15 @@
           document.getElementById("det-student").textContent = data.student.name;
           document.getElementById("det-course").textContent = data.student.course;
           document.getElementById("det-phone").textContent = data.student.phoneDisplay;
+
+          const remainingSec = data.gateway.expiresAt
+            ? Math.max(0, Math.floor((data.gateway.expiresAt - Date.now()) / 1000))
+            : 300;
+          startCountdown(remainingSec);
+
+          if (remainingSec <= 0) {
+            return;
+          }
           btnPay.disabled = false;
 
           // If live/test Razorpay API keys are configured on Render, auto-open official Razorpay Checkout modal immediately

@@ -706,6 +706,7 @@ function buildUnpaidStudentMenu(student, from, serverBase, lang = "en") {
           `Bonjour ${studentName} ! Vous êtes inscrit(e) à *${courseName}*.\n\n` +
           `⚠️ *Veuillez effectuer votre paiement pour débloquer vos cours.*\n\n` +
           `💰 *Montant :* ${amountText}\n` +
+          `⏳ *Valable 5 minutes*\n\n` +
           `Appuyez sur le bouton ci-dessous pour payer via Razorpay. Votre Unité 1 sera débloquée automatiquement juste après le paiement !`,
         buttonText: "💳 Payer maintenant",
         url: paymentUrl,
@@ -722,6 +723,7 @@ function buildUnpaidStudentMenu(student, from, serverBase, lang = "en") {
         `Hello ${studentName}! You are registered for *${courseName}*.\n\n` +
         `⚠️ *Please complete your payment to continue courses.*\n\n` +
         `💰 *Course Fee:* ${amountText}\n` +
+        `⏳ *Valid for 5 minutes*\n\n` +
         `Tap the button below to pay securely via Razorpay. Your Unit 1 classroom will unlock automatically right after payment!`,
       buttonText: "💳 Pay Now",
       url: paymentUrl,
